@@ -1,0 +1,1651 @@
+generator client {
+  provider = "prisma-client"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/**
+ * |--------------------------------------------------------------------------
+ * | ENUMS
+ * |--------------------------------------------------------------------------
+ */
+
+enum UserRole {
+  CLIENT
+  PROVIDER
+  ADMIN
+}
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+  SUSPENDED
+  DELETED
+}
+
+enum VerificationType {
+  EMAIL
+  PHONE
+}
+
+enum VerificationStatus {
+  PENDING
+  VERIFIED
+  EXPIRED
+  FAILED
+}
+
+enum KycStatus {
+  NOT_STARTED
+  PENDING
+  VERIFIED
+  REJECTED
+  EXPIRED
+}
+
+enum GstStatus {
+  NOT_REGISTERED
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+enum ProviderStatus {
+  PENDING
+  ACTIVE
+  SUSPENDED
+  BLOCKED
+}
+
+enum ServiceType {
+  REMOTE
+  PHYSICAL
+}
+
+enum PricingType {
+  FIXED
+  VARIABLE
+}
+
+enum RevenueModel {
+  COMMISSION
+  SUBSCRIPTION
+}
+
+enum ServiceApprovalStatus {
+  DRAFT
+  PENDING_REVIEW
+  APPROVED
+  REJECTED
+  REVISION_REQUIRED
+}
+
+enum ServiceAvailabilityStatus {
+  AVAILABLE
+  UNAVAILABLE
+  PAUSED
+}
+
+enum PackageType {
+  BASIC
+  STANDARD
+  PREMIUM
+}
+
+enum RequirementType {
+  SHORT_TEXT
+  LONG_TEXT
+  MCQ
+  MULTIPLE_CHOICE
+  NUMBER
+  DATE
+  BOOLEAN
+  FILE
+  IMAGE
+}
+
+enum GalleryType {
+  IMAGE
+  VIDEO
+  PDF
+}
+
+enum AvailabilityType {
+  ALWAYS
+  SCHEDULED
+  ON_REQUEST
+}
+
+enum OrderStatus {
+  PENDING_PROVIDER_APPROVAL
+  ACCEPTED
+  REJECTED
+  CANCELLED
+  IN_PROGRESS
+  PAUSED
+  DELIVERED
+  COMPLETED
+  DISPUTED
+  REFUNDED
+}
+
+enum OrderSource {
+  SERVICE_BOOKING
+  ON_DEMAND
+  DIRECT
+}
+
+enum QuoteStatus {
+  DRAFT
+  SENT
+  ACCEPTED
+  REJECTED
+  EXPIRED
+  CANCELLED
+}
+
+enum InspectionFeeType {
+  FREE
+  DEDUCTIBLE
+  NON_DEDUCTIBLE
+}
+
+enum PaymentStatus {
+  PENDING
+  PROCESSING
+  SUCCESS
+  FAILED
+  CANCELLED
+  REFUNDED
+  PARTIALLY_REFUNDED
+}
+
+enum PaymentMethod {
+  UPI
+  CARD
+  NET_BANKING
+  WALLET
+  BANK_TRANSFER
+  OTHER
+}
+
+enum PaymentPurpose {
+  ORDER_PAYMENT
+  INSPECTION_FEE
+  SUBSCRIPTION
+  WALLET_TOPUP
+  OTHER
+}
+
+enum RefundStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+
+enum RefundMethod {
+  ORIGINAL_PAYMENT
+  PHYVERR_CREDIT
+}
+
+enum EarningStatus {
+  PENDING
+  AVAILABLE
+  PROCESSING
+  PAID
+  REVERSED
+  HOLD
+}
+
+enum PayoutStatus {
+  PENDING
+  PROCESSING
+  SUCCESS
+  FAILED
+  CANCELLED
+}
+
+enum LedgerType {
+  CREDIT
+  DEBIT
+  HOLD
+  RELEASE
+  REVERSAL
+}
+
+enum LedgerSource {
+  ORDER
+  PAYMENT
+  REFUND
+  COMMISSION
+  PAYOUT
+  SUBSCRIPTION
+  WALLET
+  ADJUSTMENT
+  DISPUTE
+  OTHER
+}
+
+enum ConversationType {
+  PRE_BOOKING
+  ORDER
+  SUPPORT
+}
+
+enum MessageType {
+  TEXT
+  IMAGE
+  VIDEO
+  FILE
+  SYSTEM
+}
+
+enum DisputeStatus {
+  OPEN
+  UNDER_REVIEW
+  RESOLVED
+  REJECTED
+  ESCALATED
+  CLOSED
+}
+
+enum DisputeResolution {
+  FULL_REFUND
+  PARTIAL_REFUND
+  PROVIDER_PAYOUT
+  NO_REFUND
+  OTHER
+}
+
+enum ProgressStatus {
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+  SKIPPED
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  TRIAL
+  EXPIRED
+  CANCELLED
+  PAUSED
+  PAYMENT_FAILED
+}
+
+enum NotificationType {
+  ORDER
+  PAYMENT
+  MESSAGE
+  SERVICE
+  KYC
+  SUBSCRIPTION
+  SYSTEM
+  REVIEW
+  DISPUTE
+}
+
+enum NotificationChannel {
+  IN_APP
+  EMAIL
+  SMS
+  PUSH
+}
+
+enum ReviewStatus {
+  PENDING
+  PUBLISHED
+  HIDDEN
+  REMOVED
+}
+
+enum ReportType {
+  SERVICE
+  USER
+  MESSAGE
+  REVIEW
+  ORDER
+}
+
+enum ReportStatus {
+  OPEN
+  REVIEWING
+  RESOLVED
+  REJECTED
+}
+
+/**
+ * |--------------------------------------------------------------------------
+ * | USER / AUTHENTICATION
+ * |--------------------------------------------------------------------------
+ */
+
+model User {
+  id String @id @default(cuid())
+
+  username     String @unique
+  email        String @unique
+  passwordHash String
+
+  phone String? @unique
+
+  role   UserRole   @default(CLIENT)
+  status UserStatus @default(ACTIVE)
+
+  emailVerified Boolean @default(false)
+  phoneVerified Boolean @default(false)
+
+  lastLoginAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  providerProfile ServiceProviderProfile?
+  clientProfile   ClientProfile?
+
+  verificationCodes VerificationCode[]
+
+  sentMessages Message[] @relation("SentMessages")
+
+  conversations ConversationParticipant[]
+
+  ordersAsClient Order[] @relation("ClientOrders")
+
+  ordersAsProvider Order[] @relation("ProviderOrders")
+
+  reviewsWritten  Review[] @relation("WrittenReviews")
+  reviewsReceived Review[] @relation("ReceivedReviews")
+
+  notifications Notification[]
+
+  disputesOpened   Dispute[] @relation("OpenedDisputes")
+  disputesAssigned Dispute[] @relation("AssignedDisputes")
+
+  reports Report[]
+
+  ledgerEntries LedgerEntry[]
+
+  wallet Wallet?
+
+  createdAtSessions Session[]
+
+  @@index([role])
+  @@index([status])
+  @@index([emailVerified])
+  @@index([phoneVerified])
+}
+
+model ClientProfile {
+  id String @id @default(cuid())
+
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  firstName    String?
+  lastName     String?
+  profileImage String?
+  bio          String?
+
+  gender String?
+
+  city    String?
+  state   String?
+  country String? @default("India")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Session {
+  id String @id @default(cuid())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  tokenHash String @unique
+
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model VerificationCode {
+  id String @id @default(cuid())
+
+  userId String?
+  user   User?   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  type   VerificationType
+  status VerificationStatus @default(PENDING)
+
+  destination String
+  codeHash    String
+
+  attempts    Int @default(0)
+  maxAttempts Int @default(5)
+
+  expiresAt  DateTime
+  verifiedAt DateTime?
+
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([destination])
+  @@index([type])
+  @@index([expiresAt])
+}
+
+/**
+ * |--------------------------------------------------------------------------
+ * | SERVICE PROVIDER
+ * |--------------------------------------------------------------------------
+ */
+
+model ServiceProviderProfile {
+  id String @id @default(cuid())
+
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  displayName  String?
+  title        String?
+  bio          String?
+  profileImage String?
+
+  gender String?
+
+  providerStatus ProviderStatus @default(PENDING)
+
+  kycStatus KycStatus @default(NOT_STARTED)
+  gstStatus GstStatus @default(NOT_REGISTERED)
+
+  kycProfile    KycProfile?
+  taxProfile    TaxProfile?
+  payoutAccount PayoutAccount?
+
+  services Service[]
+
+  subscriptions ProviderSubscription[]
+
+  earnings ProviderEarning[]
+
+  payouts Payout[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([providerStatus])
+  @@index([kycStatus])
+}
+
+model KycProfile {
+  id String @id @default(cuid())
+
+  providerId String @unique
+
+  provider ServiceProviderProfile @relation(fields: [providerId], references: [id], onDelete: Cascade)
+
+  status KycStatus @default(NOT_STARTED)
+
+  legalName   String?
+  dateOfBirth DateTime?
+
+  documentType   String?
+  documentNumber String?
+
+  documentFrontUrl String?
+  documentBackUrl  String?
+
+  selfieUrl String?
+
+  rejectionReason String?
+
+  submittedAt DateTime?
+  verifiedAt  DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model TaxProfile {
+  id String @id @default(cuid())
+
+  providerId String @unique
+
+  provider ServiceProviderProfile @relation(fields: [providerId], references: [id], onDelete: Cascade)
+
+  gstRegistered Boolean @default(false)
+
+  gstin String? @unique
+
+  legalBusinessName String?
+  businessType      String?
+
+  state   String?
+  country String? @default("India")
+
+  status GstStatus @default(NOT_REGISTERED)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model PayoutAccount {
+  id String @id @default(cuid())
+
+  providerId String @unique
+
+  provider ServiceProviderProfile @relation(fields: [providerId], references: [id], onDelete: Cascade)
+
+  accountHolderName String?
+
+  bankName      String?
+  accountNumber String?
+  ifsc          String?
+
+  upiId String?
+
+  isVerified Boolean @default(false)
+  isDefault  Boolean @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  payouts Payout[]
+}
+
+/**
+ * |--------------------------------------------------------------------------
+ * | CATEGORY / SUBCATEGORY / METADATA
+ * |--------------------------------------------------------------------------
+ */
+
+model Category {
+  id String @id @default(cuid())
+
+  name String
+  slug String @unique
+
+  serviceType ServiceType
+
+  description String?
+
+  isActive Boolean @default(true)
+
+  subcategories Subcategory[]
+
+  services Service[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([serviceType])
+  @@index([isActive])
+}
+
+model Subcategory {
+  id String @id @default(cuid())
+
+  categoryId String
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  name String
+  slug String
+
+  isActive Boolean @default(true)
+
+  metadataFields MetadataField[]
+
+  services Service[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([categoryId, slug])
+  @@index([categoryId])
+}
+
+model MetadataField {
+  id String @id @default(cuid())
+
+  subcategoryId String
+  subcategory   Subcategory @relation(fields: [subcategoryId], references: [id], onDelete: Cascade)
+
+  key   String
+  label String
+
+  type RequirementType
+
+  required Boolean @default(false)
+
+  options Json?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  serviceValues ServiceMetadataValue[]
+
+  @@unique([subcategoryId, key])
+}
+
+/**
+ * |--------------------------------------------------------------------------
+ * | TAGS
+ * |--------------------------------------------------------------------------
+ */
+
+model Tag {
+  id String @id @default(cuid())
+
+  name String @unique
+  slug String @unique
+
+  isActive Boolean @default(true)
+
+  services ServiceTag[]
+
+  createdAt DateTime @default(now())
+}
+
+model ServiceTag {
+  serviceId String
+  tagId     String
+
+  service Service @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  tag     Tag     @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([serviceId, tagId])
+  @@index([tagId])
+}
+
+/**
+ * |--------------------------------------------------------------------------
+ * | SERVICE
+ * |--------------------------------------------------------------------------
+ */
+
+model Service {
+  id String @id @default(cuid())
+
+  providerId String
+  provider   ServiceProviderProfile @relation(fields: [providerId], references: [id], onDelete: Cascade)
+
+  categoryId String
+  category   Category @relation(fields: [categoryId], references: [id])
+
+  subcategoryId String
+  subcategory   Subcategory @relation(fields: [subcategoryId], references: [id])
+
+  title       String
+  description String
+
+  serviceType  ServiceType
+  pricingType  PricingType
+  revenueModel RevenueModel
+
+  approvalStatus     ServiceApprovalStatus     @default(DRAFT)
+  availabilityStatus ServiceAvailabilityStatus @default(AVAILABLE)
+
+  rejectionReason String?
+
+  /**
+   * | Physical service location
+   */
+  locationName String?
+  addressLine1 String?
+  addressLine2 String?
+  city         String?
+  state        String?
+  postalCode   String?
+  country      String? @default("India")
+
+  latitude  Decimal? @db.Decimal(10, 7)
+  longitude Decimal? @db.Decimal(10, 7)
+
+  /**
+   * | Pricing configuration
+   */
+  inspectionFeeType InspectionFeeType?
+  inspectionFee     Decimal?           @db.Decimal(12, 2)
+
+  /**
+   * | Commission configuration
+   */
+  commissionRate Decimal? @db.Decimal(5, 2)
+
+  /**
+   * | Subscription requirement
+   */
+  subscriptionRequired Boolean @default(false)
+
+  maxTags Int @default(5)
+
+  tags ServiceTag[]
+
+  packages ServicePackage[]
+
+  requirements ServiceRequirement[]
+
+  gallery ServiceGallery[]
+
+  metadataValues ServiceMetadataValue[]
+
+  availability ServiceAvailability[]
+
+  orders Order[]
+
+  reviews Review[]
+
+  conversations Conversation[]
+
+  analytics ServiceAnalytics?
+
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  publishedAt DateTime?
+
+  @@index([providerId])
+  @@index([categoryId])
+  @@index([subcategoryId])
+  @@index([serviceType])
+  @@index([pricingType])
+  @@index([revenueModel])
+  @@index([approvalStatus])
+  @@index([availabilityStatus])
+}
+
+model ServiceMetadataValue {
+  id String @id @default(cuid())
+
+  serviceId String
+  service   Service @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+
+  fieldId String
+  field   MetadataField @relation(fields: [fieldId], references: [id], onDelete: Cascade)
+
+  value Json
+
+  @@unique([serviceId, fieldId])
+  @@index([fieldId])
+}
+
+/**
+ * |--------------------------------------------------------------------------
+ * | SERVICE PACKAGES
+ * |--------------------------------------------------------------------------
+ */
+
+model ServicePackage {
+  id String @id @default(cuid())
+
+  serviceId String
+  service   Service @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+
+  type PackageType
+
+  name        String
+  description String?
+
+  price Decimal @db.Decimal(12, 2)
+
+  deliveryDays Int?
+
+  revisions Int?
+
+  features Json?
+
+  isActive Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  orders Order[]
+
+  @@unique([serviceId, type])
+  @@index([serviceId])
+}
+
+/**
+ * |--------------------------------------------------------------------------
+ * | SERVICE REQUIREMENTS
+ * |--------------------------------------------------------------------------
+ */
+
+model ServiceRequirement {
+  id String @id @default(cuid())
+
+  serviceId String
+  service   Service @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+
+  question String
+
+  type RequirementType
+
+  required Boolean @default(true)
+
+  sortOrder Int @default(0)
+
+  options RequirementOption[]
+
+  answers OrderRequirementAnswer[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([serviceId])
+}
+
+model RequirementOption {
+  id String @id @default(cuid())
+
+  requirementId String
+
+  requirement ServiceRequirement @relation(fields: [requirementId], references: [id], onDelete: Cascade)
+
+  value String
+  label String
+
+  sortOrder Int @default(0)
+
+  @@index([requirementId])
+}
+
+model OrderRequirementAnswer {
+  id String @id @default(cuid())
+
+  orderId String
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  requirementId String
+
+  requirement ServiceRequirement @relation(fields: [requirementId], references: [id])
+
+  answer Json
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([orderId, requirementId])
+  @@index([requirementId])
+}
+
+/**
+ * |--------------------------------------------------------------------------
+ * | SERVICE GALLERY
+ * |--------------------------------------------------------------------------
+ */
+
+model ServiceGallery {
+  id String @id @default(cuid())
+
+  serviceId String
+
+  service Service @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+
+  type GalleryType
+
+  url String
+
+  title String?
+
+  fileName String?
+
+  mimeType String?
+
+  fileSize Int?
+
+  sortOrder Int @default(0)
+
+  createdAt DateTime @default(now())
+
+  @@index([serviceId])
+}
+
+/**
+ * |--------------------------------------------------------------------------
+ * | SERVICE AVAILABILITY
+ * |--------------------------------------------------------------------------
+ */
+
+model ServiceAvailability {
+  id String @id @default(cuid())
+
+  serviceId String
+
+  service Service @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+
+  type AvailabilityType @default(ALWAYS)
+
+  dayOfWeek Int?
+
+  startTime String?
+  endTime   String?
+
+  isAvailable Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([serviceId])
+}
+
+/**
+ * |--------------------------------------------------------------------------
+ * | ORDERS
+ * |--------------------------------------------------------------------------
+ */
+
+model Order {
+  id String @id @default(cuid())
+
+  orderNumber String @unique
+
+  clientId String
+  client   User   @relation("ClientOrders", fields: [clientId], references: [id])
+
+  providerId String
+  provider   User   @relation("ProviderOrders", fields: [providerId], references: [id])
+
+  serviceId String
+  service   Service @relation(fields: [serviceId], references: [id])
+
+  packageId String?
+  package   ServicePackage? @relation(fields: [packageId], references: [id])
+
+  source OrderSource @default(SERVICE_BOOKING)
+
+  status OrderStatus @default(PENDING_PROVIDER_APPROVAL)
+
+  /**
+   * | Snapshot of pricing at booking time.
+   * | Never rely only on current Service price.
+   */
+  baseAmount Decimal @db.Decimal(12, 2)
+
+  inspectionFee Decimal @default(0) @db.Decimal(12, 2)
+
+  discountAmount Decimal @default(0) @db.Decimal(12, 2)
+
+  taxAmount Decimal @default(0) @db.Decimal(12, 2)
+
+  platformFee Decimal @default(0) @db.Decimal(12, 2)
+
+  totalAmount Decimal @db.Decimal(12, 2)
+
+  currency String @default("INR")
+
+  clientNotes String?
+
+  scheduledAt DateTime?
+
+  acceptedAt  DateTime?
+  startedAt   DateTime?
+  deliveredAt DateTime?
+  completedAt DateTime?
+  cancelledAt DateTime?
+
+  cancellationReason String?
+
+  quote ServiceQuote?
+
+  progress OrderProgress[]
+
+  requirementAnswers OrderRequirementAnswer[]
+
+  payments Payment[]
+
+  refunds Refund[]
+
+  earning ProviderEarning?
+
+  dispute Dispute?
+
+  review Review?
+
+  conversation Conversation?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([clientId])
+  @@index([providerId])
+  @@index([serviceId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+/**
+ * |--------------------------------------------------------------------------
+ * | VARIABLE SERVICE QUOTES
+ * |--------------------------------------------------------------------------
+ */
+
+model ServiceQuote {
+  id String @id @default(cuid())
+
+  orderId String @unique
+  order   Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  providerId String
+  clientId   String
+
+  title       String?
+  description String?
+
+  amount Decimal @db.Decimal(12, 2)
+
+  inspectionFee Decimal @default(0) @db.Decimal(12, 2)
+
+  taxAmount Decimal @default(0) @db.Decimal(12, 2)
+
+  totalAmount Decimal @db.Decimal(12, 2)
+
+  status QuoteStatus @default(DRAFT)
+
+  expiresAt DateTime?
+
+  sentAt     DateTime?
+  acceptedAt DateTime?
+  rejectedAt DateTime?
+
+  rejectionReason String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([providerId])
+  @@index([clientId])
+  @@index([status])
+}
+
+/**
+ * |--------------------------------------------------------------------------
+ * | ORDER PROGRESS
+ * |--------------------------------------------------------------------------
+ */
+
+model OrderProgress {
+  id String @id @default(cuid())
+
+  orderId String
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  title String
+
+  description String?
+
+  percentage Int @default(0)
+
+  status ProgressStatus @default(PENDING)
+
+  sortOrder Int @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([orderId])
+}
+
+/**
+ * |--------------------------------------------------------------------------
+ * | PAYMENTS
+ * |--------------------------------------------------------------------------
+ */
+
+model Payment {
+  id String @id @default(cuid())
+
+  orderId String?
+
+  order Order? @relation(fields: [orderId], references: [id])
+
+  userId String
+
+  purpose PaymentPurpose
+
+  status PaymentStatus @default(PENDING)
+
+  method PaymentMethod?
+
+  amount Decimal @db.Decimal(12, 2)
+
+  currency String @default("INR")
+
+  /**
+   * | External payment provider references
+   */
+  gateway String?
+
+  gatewayOrderId   String?
+  gatewayPaymentId String?
+  gatewaySignature String?
+
+  idempotencyKey String? @unique
+
+  failureReason String?
+
+  paidAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([orderId])
+  @@index([userId])
+  @@index([status])
+  @@index([gatewayOrderId])
+  @@index([gatewayPaymentId])
+}
+
+/**
+ * |--------------------------------------------------------------------------
+ * | REFUNDS
+ * |--------------------------------------------------------------------------
+ */
+
+model Refund {
+  id String @id @default(cuid())
+
+  orderId String
+
+  order Order @relation(fields: [orderId], references: [id])
+
+  paymentId String?
+
+  amount Decimal @db.Decimal(12, 2)
+
+  status RefundStatus @default(PENDING)
+
+  method RefundMethod
+
+  reason String?
+
+  gatewayRefundId String?
+
+  processedAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([orderId])
+  @@index([paymentId])
+  @@index([status])
+}
+
+/**
+ * |--------------------------------------------------------------------------
+ * | PROVIDER EARNINGS
+ * |--------------------------------------------------------------------------
+ */
+
+model ProviderEarning {
+  id String @id @default(cuid())
+
+  providerId String
+
+  provider ServiceProviderProfile @relation(fields: [providerId], references: [id])
+
+  orderId String @unique
+
+  order Order @relation(fields: [orderId], references: [id])
+
+  grossAmount Decimal @db.Decimal(12, 2)
+
+  platformCommission Decimal @default(0) @db.Decimal(12, 2)
+
+  taxAmount Decimal @default(0) @db.Decimal(12, 2)
+
+  otherDeductions Decimal @default(0) @db.Decimal(12, 2)
+
+  netAmount Decimal @db.Decimal(12, 2)
+
+  status EarningStatus @default(PENDING)
+
+  availableAt DateTime?
+
+  paidAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([providerId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+/**
+ * |--------------------------------------------------------------------------
+ * | PAYOUTS
+ * |--------------------------------------------------------------------------
+ */
+
+model Payout {
+  id String @id @default(cuid())
+
+  providerId String
+
+  provider ServiceProviderProfile @relation(fields: [providerId], references: [id])
+
+  payoutAccountId String
+
+  payoutAccount PayoutAccount @relation(fields: [payoutAccountId], references: [id])
+
+  amount Decimal @db.Decimal(12, 2)
+
+  status PayoutStatus @default(PENDING)
+
+  gateway String?
+
+  gatewayPayoutId String?
+
+  failureReason String?
+
+  processedAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([providerId])
+  @@index([status])
+}
+
+/**
+ * |--------------------------------------------------------------------------
+ * | LEDGER
+ * |--------------------------------------------------------------------------
+ */
+
+model LedgerEntry {
+  id String @id @default(cuid())
+
+  userId String
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  type LedgerType
+
+  source LedgerSource
+
+  referenceId String?
+
+  amount Decimal @db.Decimal(12, 2)
+
+  currency String @default("INR")
+
+  description String?
+
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([source])
+  @@index([referenceId])
+  @@index([createdAt])
+}
+
+/**
+ * |--------------------------------------------------------------------------
+ * | WALLET / CREDIT
+ * |--------------------------------------------------------------------------
+ * |
+ * | This model is intentionally kept separate from the payment system.
+ * | Production wallet behavior should be implemented only after confirming
+ * | the applicable RBI/payment-provider structure.
+ * |
+ */
+
+model Wallet {
+  id String @id @default(cuid())
+
+  userId String @unique
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  balance Decimal @default(0) @db.Decimal(12, 2)
+
+  currency String @default("INR")
+
+  isActive Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+/**
+ * |--------------------------------------------------------------------------
+ * | SUBSCRIPTIONS
+ * |--------------------------------------------------------------------------
+ */
+
+model SubscriptionPlan {
+  id String @id @default(cuid())
+
+  name String
+
+  description String?
+
+  price Decimal @db.Decimal(12, 2)
+
+  durationDays Int
+
+  isActive Boolean @default(true)
+
+  features Json?
+
+  subscriptions ProviderSubscription[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model ProviderSubscription {
+  id String @id @default(cuid())
+
+  providerId String
+
+  provider ServiceProviderProfile @relation(fields: [providerId], references: [id])
+
+  planId String
+
+  plan SubscriptionPlan @relation(fields: [planId], references: [id])
+
+  status SubscriptionStatus @default(ACTIVE)
+
+  startDate DateTime
+  endDate   DateTime
+
+  autoRenew Boolean @default(false)
+
+  paymentId String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([providerId])
+  @@index([planId])
+  @@index([status])
+  @@index([endDate])
+}
+
+/**
+ * |--------------------------------------------------------------------------
+ * | CHAT
+ * |--------------------------------------------------------------------------
+ */
+
+model Conversation {
+  id String @id @default(cuid())
+
+  type ConversationType
+
+  serviceId String?
+
+  service Service? @relation(fields: [serviceId], references: [id])
+
+  orderId String? @unique
+
+  order Order? @relation(fields: [orderId], references: [id])
+
+  participants ConversationParticipant[]
+
+  messages Message[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([type])
+  @@index([serviceId])
+}
+
+model ConversationParticipant {
+  id String @id @default(cuid())
+
+  conversationId String
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  userId String
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  lastReadAt DateTime?
+
+  joinedAt DateTime @default(now())
+
+  @@unique([conversationId, userId])
+  @@index([userId])
+}
+
+model Message {
+  id String @id @default(cuid())
+
+  conversationId String
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  senderId String
+
+  sender User @relation("SentMessages", fields: [senderId], references: [id])
+
+  type MessageType @default(TEXT)
+
+  content String?
+
+  attachmentUrl String?
+
+  isRead Boolean @default(false)
+
+  createdAt DateTime @default(now())
+
+  @@index([conversationId])
+  @@index([senderId])
+  @@index([createdAt])
+}
+
+/**
+ * |--------------------------------------------------------------------------
+ * | REVIEWS
+ * |--------------------------------------------------------------------------
+ */
+
+model Review {
+  id String @id @default(cuid())
+
+  orderId String @unique
+
+  order Order @relation(fields: [orderId], references: [id])
+
+  reviewerId String
+
+  reviewer User @relation("WrittenReviews", fields: [reviewerId], references: [id])
+
+  providerId String
+
+  provider User @relation("ReceivedReviews", fields: [providerId], references: [id])
+
+  serviceId String
+
+  service Service @relation(fields: [serviceId], references: [id])
+
+  rating Int
+
+  title String?
+
+  comment String?
+
+  status ReviewStatus @default(PENDING)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([providerId])
+  @@index([serviceId])
+  @@index([rating])
+}
+
+/**
+ * |--------------------------------------------------------------------------
+ * | DISPUTES
+ * |--------------------------------------------------------------------------
+ */
+
+model Dispute {
+  id String @id @default(cuid())
+
+  orderId String @unique
+
+  order Order @relation(fields: [orderId], references: [id])
+
+  openedById String
+
+  openedBy User @relation("OpenedDisputes", fields: [openedById], references: [id])
+
+  assignedAdminId String?
+
+  assignedAdmin User? @relation("AssignedDisputes", fields: [assignedAdminId], references: [id])
+
+  status DisputeStatus @default(OPEN)
+
+  reason String
+
+  description String?
+
+  resolution DisputeResolution?
+
+  resolutionNotes String?
+
+  resolvedAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([openedById])
+  @@index([assignedAdminId])
+  @@index([status])
+}
+
+/**
+ * |--------------------------------------------------------------------------
+ * | NOTIFICATIONS
+ * |--------------------------------------------------------------------------
+ */
+
+model Notification {
+  id String @id @default(cuid())
+
+  userId String
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  type NotificationType
+
+  channel NotificationChannel @default(IN_APP)
+
+  title String
+
+  message String
+
+  referenceType String?
+  referenceId   String?
+
+  isRead Boolean @default(false)
+
+  readAt DateTime?
+
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([isRead])
+  @@index([createdAt])
+}
+
+/**
+ * |--------------------------------------------------------------------------
+ * | REPORTS
+ * |--------------------------------------------------------------------------
+ */
+
+model Report {
+  id String @id @default(cuid())
+
+  reporterId String
+
+  reporter User @relation(fields: [reporterId], references: [id])
+
+  type ReportType
+
+  referenceId String
+
+  reason String
+
+  description String?
+
+  status ReportStatus @default(OPEN)
+
+  resolvedAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([reporterId])
+  @@index([type])
+  @@index([referenceId])
+  @@index([status])
+}
+
+/**
+ * |--------------------------------------------------------------------------
+ * | ANALYTICS
+ * |--------------------------------------------------------------------------
+ */
+
+model ServiceAnalytics {
+  id String @id @default(cuid())
+
+  serviceId String @unique
+
+  service Service @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+
+  views Int @default(0)
+
+  clicks Int @default(0)
+
+  bookings Int @default(0)
+
+  completedOrders Int @default(0)
+
+  cancelledOrders Int @default(0)
+
+  totalRevenue Decimal @default(0) @db.Decimal(14, 2)
+
+  averageRating Decimal? @db.Decimal(3, 2)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model ProviderAnalytics {
+  id String @id @default(cuid())
+
+  providerId String @unique
+
+  totalViews Int @default(0)
+
+  totalOrders Int @default(0)
+
+  completedOrders Int @default(0)
+
+  cancelledOrders Int @default(0)
+
+  totalRevenue Decimal @default(0) @db.Decimal(14, 2)
+
+  averageRating Decimal? @db.Decimal(3, 2)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
