@@ -14,6 +14,7 @@ import {
   resetPasswordSchema,
   refreshTokenSchema,
   changePasswordSchema,
+  verifyPhoneSchema,
 } from "../validators/auth.validator.js";
 
 const router = express.Router();
@@ -83,6 +84,12 @@ router.post(
   authenticate,
   validate(changePasswordSchema),
   authController.changePassword
+);
+
+router.post(
+  "/verify-phone",
+  validate(verifyPhoneSchema),
+  authController.verifyPhone
 );
 
 export default router;

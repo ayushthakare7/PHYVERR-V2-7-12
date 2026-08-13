@@ -190,3 +190,10 @@ export const changePasswordSchema = z
     newPassword: passwordSchema,
   })
   .strict();
+
+export const verifyPhoneSchema = z
+  .object({
+    phone: phoneSchema,
+    otp: otpSchema,
+  })
+  .strict();

@@ -18,14 +18,14 @@ const createError = (message, statusCode = 400) => {
 };
 
 export const generateAndStoreOtp = async (key) => {
+
   const otp = generateOtp();
 
   const otpHash = await hashOtp(otp);
 
-  await saveOtp(key, {
-    otpHash,
-    attempts: 0,
-  });
+  await saveOtp(key, otpHash);
+
+  console.log("OTP SAVED FOR KEY:", key);
 
   return otp;
 };
@@ -34,8 +34,10 @@ export const verifyStoredOtp = async (
   key,
   otp
 ) => {
+
   const storedOtp = await getOtp(key);
 
+  console.log("STORED OTP:", storedOtp);
 
   if (!storedOtp) {
     throw createError(
@@ -46,7 +48,7 @@ export const verifyStoredOtp = async (
 
   const isValid = await verifyOtp(
     otp,
-    storedOtp.otpHash.otpHash
+    storedOtp.otpHash
   );
 
   if (!isValid) {

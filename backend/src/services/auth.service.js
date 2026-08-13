@@ -24,9 +24,13 @@ import {
   generateRefreshToken,
   verifyRefreshToken,
 } from "../utils/jwt.js";
+import { generateAuthTokens } from "./token.service.js";
 
 const REGISTER_PREFIX = "email_verification:";
 const PASSWORD_RESET_PREFIX = "password_reset:";
+const PHONE_VERIFICATION_PREFIX='phone_verification:'
+
+
 
 const REFRESH_TOKEN_DAYS = 30;
 
@@ -65,7 +69,10 @@ const sanitizeUser = (user) => {
   return safeUser;
 };
 
-const getOtpKey = (prefix, email) => {
+const getEmailOtpKey = (prefix, email) => {
+  return `${prefix}${email.toLowerCase()}`;
+};
+const getPhoneOtpKey = (prefix, email) => {
   return `${prefix}${email.toLowerCase()}`;
 };
 
@@ -120,35 +127,48 @@ export const register = async ({
     }
   }
 
-  const passwordHash =
-    await hashPassword(password);
+  const passwordHash = await hashPassword(password);
 
-  const user =
-    await authRepository.createUser({
-      username,
-      email,
-      passwordHash,
-      phone: phone || null,
-      role: role || "CLIENT",
-    });
 
-  const otpKey = getOtpKey(
-    REGISTER_PREFIX,
-    email
-  );
-
-  const otp =
-    await generateAndStoreOtp(otpKey);
-
-  await sendEmailVerificationOtp(
+await redisRepository.savePendingRegistration(
+  email,
+  {
+    username,
     email,
-    otp
-  );
+    phone: phone || null,
+    passwordHash,
+    role: role || "CLIENT",
+  }
+);
 
-  return {
-    user: sanitizeUser(user),
-    emailVerificationRequired: true,
-  };
+const emailOtpKey = getEmailOtpKey(
+  REGISTER_PREFIX,
+  email
+);
+
+const emailOtp = await generateAndStoreOtp(
+  emailOtpKey
+);
+
+const phoneOtpKey = getPhoneOtpKey(
+  PHONE_VERIFICATION_PREFIX,
+  phone
+);
+
+const phoneOtp = await generateAndStoreOtp(
+  phoneOtpKey
+);
+
+console.log('phone otp:', phoneOtp);
+
+await sendEmailVerificationOtp(
+  email,
+  emailOtp
+);
+
+return {
+  emailVerificationRequired: true,
+};
 };
 
 /*
@@ -157,47 +177,137 @@ export const register = async ({
 |--------------------------------------------------------------------------
 */
 
-export const verifyEmail = async ({
+export const verifyEmail = async (
   email,
-  otp,
-}) => {
-  const user =
+  otp
+) => {
+  console.log("VERIFY EMAIL");
+  console.log("Email received:", email);
+
+  const pendingRegistration =
+    await redisRepository.getPendingRegistration(
+      email
+    );
+
+  console.log(
+    "Pending registration:",
+    pendingRegistration
+  );
+
+  if (!pendingRegistration) {
+    throw new Error(
+      "Registration expired or not found"
+    );
+  }
+
+const emailOtpKey =
+  `email_verification:${email}`;
+
+const isValid = await verifyStoredOtp(
+  emailOtpKey,
+  otp
+);
+
+  if (!isValid) {
+    throw new Error(
+      "Invalid or expired OTP"
+    );
+  }
+
+  const existingUser =
     await authRepository.findUserByEmail(
       email
     );
 
-  if (!user) {
-    throw createError(
-      "Invalid verification request",
-      400
+  if (existingUser) {
+    throw new Error(
+      "User already exists"
     );
   }
 
-  if (user.emailVerified) {
-    return {
-      emailVerified: true,
-    };
-  }
+  const user =
+    await authRepository.createUser({
+      username: pendingRegistration.username,
+      email: pendingRegistration.email,
+      phone: pendingRegistration.phone,
+      passwordHash:
+        pendingRegistration.passwordHash,
+      role: pendingRegistration.role,
+    });
 
-  const otpKey = getOtpKey(
-    REGISTER_PREFIX,
+const userId=user.id
+
+
+  await authRepository.markEmailVerified(userId);
+  await redisRepository.deletePendingRegistration(
     email
   );
 
-  await verifyStoredOtp(
-    otpKey,
+  return {
+    user,
+    emailVerified: true,
+    phoneVerified: false,
+    phoneVerificationRequired: true,
+  };
+};
+
+export const verifyPhone = async (
+  phone,
+  otp
+) => {
+  const user =
+    await authRepository.findUserByPhone(phone);
+
+  if (!user) {
+    throw new Error("User not found");
+  }
+
+  if (!user.emailVerified) {
+    throw new Error(
+      "Please verify your email first"
+    );
+  }
+
+  if (user.phoneVerified) {
+    throw new Error(
+      "Phone number is already verified"
+    );
+  }
+
+ const phoneOtpKey =
+  `phone_verification:${phone}`;
+
+  const isValid = await verifyStoredOtp(
+    phoneOtpKey,
     otp
   );
 
+  if (!isValid) {
+    throw new Error(
+      "Invalid or expired phone OTP"
+    );
+  }
+const userId=user.id;
   const updatedUser =
-    await authRepository.markEmailVerified(
-      user.id
+    await authRepository.updateUser(
+      userId,
+      {
+        phoneVerified: true,
+      }
     );
 
+const tokens =
+  generateAuthTokens(updatedUser);
+
   return {
-    emailVerified: true,
-    user: sanitizeUser(updatedUser),
-  };
+  user: updatedUser,
+  emailVerified:
+    updatedUser.emailVerified,
+  phoneVerified:
+    updatedUser.phoneVerified,
+  verificationComplete: true,
+  tokens,
+};
 };
 
 /*

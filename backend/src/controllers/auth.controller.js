@@ -14,18 +14,36 @@ export const register = async (req, res, next) => {
   }
 };
 
-export const verifyEmail = async (req, res, next) => {
-  try {
-    const data = await authService.verifyEmail(req.body);
+export const verifyEmail = async (req, res) => {
+  const { email, otp } = req.body;
 
-    return res.status(200).json({
-      success: true,
-      message: "Email verified successfully.",
-      data,
-    });
-  } catch (error) {
-    next(error);
-  }
+  const result =
+    await authService.verifyEmail(
+      email,
+      otp
+    );
+
+  return res.status(200).json({
+    success: true,
+    message: "Email verified successfully",
+    data: result,
+  });
+};
+
+export const verifyPhone = async (req, res) => {
+  const {phone} = req.body;
+  const { otp } = req.body;
+
+  const result = await authService.verifyPhone(
+    phone,
+    otp
+  );
+
+  return res.status(200).json({
+    success: true,
+    message: "Phone number verified successfully.",
+    data: result,
+  });
 };
 
 export const resendOtp = async (req, res, next) => {
