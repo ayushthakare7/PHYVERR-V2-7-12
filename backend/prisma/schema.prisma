@@ -15,7 +15,6 @@ datasource db {
 enum UserRole {
   CLIENT
   PROVIDER
-  ADMIN
 }
 
 enum UserStatus {
@@ -35,14 +34,6 @@ enum VerificationStatus {
   VERIFIED
   EXPIRED
   FAILED
-}
-
-enum KycStatus {
-  NOT_STARTED
-  PENDING
-  VERIFIED
-  REJECTED
-  EXPIRED
 }
 
 enum GstStatus {
@@ -316,6 +307,25 @@ enum ReportStatus {
   REVIEWING
   RESOLVED
   REJECTED
+}
+
+//new enums
+enum KycStatus {
+  NOT_STARTED
+  PENDING
+  UNDER_REVIEW
+  VERIFIED
+  REJECTED
+  RESUBMISSION_REQUIRED
+}
+
+enum KycDocumentType {
+  AADHAAR
+  PAN
+  PASSPORT
+  DRIVING_LICENSE
+  VOTER_ID
+  OTHER
 }
 
 /**
