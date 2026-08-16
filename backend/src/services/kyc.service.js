@@ -226,6 +226,50 @@ export const getKycStatus = async (userId) => {
 };
 
 
+export const verifyKyc = async (userId) => {
+  const providerProfile =
+    await serviceProviderRepository.findProviderProfileByUserId(userId);
+
+  if (!providerProfile) {
+    throw createError(
+      "Service provider profile not found",
+      "PROVIDER_PROFILE_NOT_FOUND",
+      404
+    );
+  }
+
+  const kyc =
+    await kycRepository.findKycByProviderId(providerProfile.id);
+
+  if (!kyc) {
+    throw createError(
+      "KYC profile not found",
+      "KYC_NOT_FOUND",
+      404
+    );
+  }
+
+  if (kyc.status === "VERIFIED") {
+    throw createError(
+      "KYC is already verified",
+      "KYC_ALREADY_VERIFIED",
+      400
+    );
+  }
+
+  const verifiedKyc =
+    await kycRepository.updateKycProfile(
+      providerProfile.id,
+      {
+        status: "VERIFIED",
+        verifiedAt: new Date(),
+        rejectionReason: null,
+      }
+    );
+
+  return sanitizeKycResponse(verifiedKyc);
+};
+
 const sanitizeKycResponse = (kyc) => {
   return {
     id: kyc.id,

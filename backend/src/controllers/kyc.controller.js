@@ -77,3 +77,21 @@ export const getKycStatus = async (req, res) => {
     });
   }
 };
+
+export const verifyKyc = async (req, res) => {
+  try {
+    const kyc = await kycService.verifyKyc(req.user.id);
+
+    return res.status(200).json({
+      success: true,
+      message: "KYC verified successfully",
+      data: kyc,
+    });
+  } catch (error) {
+    return res.status(error.statusCode || 500).json({
+      success: false,
+      message: error.message || "Failed to verify KYC",
+      code: error.code || "INTERNAL_SERVER_ERROR",
+    });
+  }
+};
