@@ -5,7 +5,10 @@ export const createProviderProfile = async (req, res) => {
     const providerProfile =
       await serviceProviderService.createProviderProfile(
         req.user.id,
-        req.body
+        {
+          ...req.body,
+          profileImage: req.file,
+        }
       );
 
     return res.status(201).json({
@@ -16,7 +19,9 @@ export const createProviderProfile = async (req, res) => {
   } catch (error) {
     return res.status(error.statusCode || 500).json({
       success: false,
-      message: error.message || "Failed to create service provider profile",
+      message:
+        error.message ||
+        "Failed to create service provider profile",
       code: error.code || "INTERNAL_SERVER_ERROR",
     });
   }

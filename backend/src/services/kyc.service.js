@@ -43,14 +43,19 @@ export const createKyc = async (userId, data) => {
     status: "PENDING",
   };
 
-  if (data.dateOfBirth) {
-    kycData.dateOfBirth = new Date(data.dateOfBirth);
-  }
-
-  return kycRepository.createKycProfile(
+  const kyc = await kycRepository.createKycProfile(
     providerProfile.id,
     kycData
   );
+
+  await serviceProviderRepository.updateProviderProfile(
+    providerProfile.userId,
+    {
+      kycStatus: "PENDING",
+    }
+  );
+
+  return kyc;
 };
 
 export const getKyc = async (userId) => {
@@ -266,6 +271,12 @@ export const verifyKyc = async (userId) => {
         rejectionReason: null,
       }
     );
+await serviceProviderRepository.updateProviderProfile(
+    providerProfile.userId,
+    {
+      kycStatus: "VERIFIED",
+    }
+  );
 
   return sanitizeKycResponse(verifiedKyc);
 };

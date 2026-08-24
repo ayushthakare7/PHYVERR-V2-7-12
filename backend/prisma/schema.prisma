@@ -467,6 +467,8 @@ model ServiceProviderProfile {
   bio          String?
   profileImage String?
 
+  profileImagePublicId String?
+
   gender String?
 
   providerStatus ProviderStatus @default(PENDING)

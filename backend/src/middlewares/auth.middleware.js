@@ -21,12 +21,12 @@ export const authenticate = (req, res, next) => {
     }
 
     const payload = verifyAccessToken(token);
-
+console.log("JWT PAYLOAD:", payload);
     req.user = {
       id: payload.userId,
       role: payload.role,
     };
-
+console.log("REQ.USER:", req.user);
     next();
   } catch (error) {
     return res.status(401).json({

@@ -55,6 +55,15 @@ export const createTaxProfile = async (userId, data) => {
       taxProfileData
     );
 
+    await serviceProviderRepository.updateProviderProfile(
+    providerProfile.userId,
+    {
+      gstStatus: gstRegistered
+        ? "PENDING"
+        : "NOT_REGISTERED",
+    }
+  );
+
   return sanitizeTaxProfileResponse(taxProfile);
 };
 
@@ -209,6 +218,14 @@ export const verifyTaxProfile = async (userId) => {
         status: "VERIFIED",
       }
     );
+
+    await serviceProviderRepository.updateProviderProfile(
+    providerProfile.userId,
+    {
+      gstStatus: "VERIFIED",
+    }
+  );
+
 
   return sanitizeTaxProfileResponse(verifiedTaxProfile);
 };

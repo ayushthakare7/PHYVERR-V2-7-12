@@ -1,5 +1,14 @@
 import * as serviceProviderRepository from "../repositories/serviceProvider.repository.js";
 
+import {
+  uploadMediaToCloudinary,
+} from "../services/media.service.js";
+
+import {
+  MEDIA_FOLDERS,
+  getMediaFolder,
+} from "../utils/media.js";
+
 export const createProviderProfile = async (userId, data) => {
   const existingProfile =
     await serviceProviderRepository.findProviderProfileByUserId(userId);
@@ -11,12 +20,36 @@ export const createProviderProfile = async (userId, data) => {
     throw error;
   }
 
+  const { profileImage, ...profileData } = data;
+
+  let uploadedImage = null;
+
+  if (profileImage) {
+    const folder = getMediaFolder(
+      MEDIA_FOLDERS.PROFILE,
+      userId
+    );
+
+    uploadedImage = await uploadMediaToCloudinary(profileImage.buffer, {
+      resourceType: "image",
+      folder,
+      publicId: `profile-${userId}`,
+      overwrite: true,
+    });
+  }
+
   const providerProfile =
-    await serviceProviderRepository.createProviderProfile(userId, data);
+    await serviceProviderRepository.createProviderProfile(userId, {
+      ...profileData,
+
+      ...(uploadedImage && {
+        profileImage: uploadedImage.url,
+        profileImagePublicId: uploadedImage.publicId,
+      }),
+    });
 
   return providerProfile;
 };
-
 export const getProviderProfile = async (userId) => {
   const providerProfile =
     await serviceProviderRepository.findProviderProfileByUserId(userId);
