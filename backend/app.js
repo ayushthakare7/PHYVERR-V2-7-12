@@ -4,8 +4,16 @@ import authRoutes from "./src/routes/auth.routes.js";
 import serviceProviderRoutes from "./src/routes/serviceProvider.routes.js";
 import kycRoutes from "./src/routes/kyc.routes.js";
 import taxProfileRoutes from "./src/routes/taxProfile.routes.js";
+import categoryRoutes from "./src/routes/category.routes.js";
+import metadataFieldRoutes from "./src/routes/metadataField.routes.js";
+import servicePackageRoutes from "./src/routes/servicePackage.routes.js";
+import serviceRoutes from "./src/routes/service.routes.js";
+
+
 
 import { errorHandler } from "./src/middlewares/error.middleware.js";
+
+
 
 const app = express();
 
@@ -15,6 +23,20 @@ app.use("/api/service-providers/tax-profile",taxProfileRoutes);
 app.use("/api/service-providers/kyc", kycRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/service-providers", serviceProviderRoutes);
+app.use("/api/categories",categoryRoutes);
+app.use(
+"/api/services",
+serviceRoutes
+);
+app.use(
+"/api/metadata-fields",
+metadataFieldRoutes
+);
+app.use(
+"/api/service-packages",
+servicePackageRoutes
+);
+
 
 app.use(errorHandler);
 
