@@ -9,6 +9,11 @@ import * as serviceProviderRepository
 import * as metadataRepository
   from "../repositories/metadataField.repository.js";
 
+
+import { createLocation } from "../repositories/location.repository.js";
+
+import { geocodeAddress } from "./geocoding.service.js";
+
 const createError = (
   message,
   code,
@@ -23,116 +28,96 @@ const createError = (
 };
 
 
-export const createService = async (
-  userId,
-  data
-) => {
+export const createNewService = async (serviceData) => {
+  let coordinates = null;
 
-  // 1. Check provider
+  if (serviceData.serviceType === "PHYSICAL") {
+    if (!serviceData.location) {
+      throw new Error(
+        "Location is required for physical services"
+      );
+    }
 
-  const provider =
-    await serviceProviderRepository
-      .findProviderProfileByUserId(userId);
-
-  if (!provider) {
-
-    throw createError(
-      "Provider profile not found",
-      "PROVIDER_PROFILE_NOT_FOUND",
-      404
+    coordinates = await geocodeAddress(
+      serviceData.location
     );
-
   }
 
+  return prisma.$transaction(async (tx) => {
+    const service = await serviceRepository.createService(tx, {
+      providerId: serviceData.providerId,
 
-  // 2. Automatically determine revenue model
+      categoryId: serviceData.categoryId,
+      subcategoryId: serviceData.subcategoryId,
 
-  let revenueModel;
+      title: serviceData.title,
+      description: serviceData.description,
 
-  if (
-    data.serviceType === "PHYSICAL" &&
-    data.pricingType === "VARIABLE"
-  ) {
+      serviceType: serviceData.serviceType,
+      pricingType: serviceData.pricingType,
+      revenueModel: serviceData.revenueModel,
 
-    revenueModel = "SUBSCRIPTION";
+      approvalStatus: "DRAFT",
+      availabilityStatus: "AVAILABLE",
 
-  } else if (
-    (data.serviceType === "PHYSICAL" || data.serviceType === "REMOTE") &&
-    data.pricingType === "FIXED"
-  ) {
+      inspectionFeeType:
+        serviceData.inspectionFeeType,
 
-    revenueModel = "COMMISSION";
+      inspectionFee:
+        serviceData.inspectionFee,
 
-  } else {
+      commissionRate:
+        serviceData.commissionRate,
 
-    throw createError(
-      "Invalid service type and pricing type combination",
-      "INVALID_SERVICE_CONFIGURATION",
-      400
-    );
+      subscriptionRequired:
+        serviceData.subscriptionRequired ?? false,
 
-  }
-
-
-  // 3. Automatically determine subscription requirement
-
-  const subscriptionRequired =
-    revenueModel === "SUBSCRIPTION";
-
-
-  // 4. Create service
-
-  const service =
-    await serviceRepository.createService({
-
-      providerId: provider.id,
-
-      categoryId: data.categoryId,
-
-      subcategoryId: data.subcategoryId,
-
-      title: data.title,
-
-      description: data.description,
-
-      serviceType: data.serviceType,
-
-      pricingType: data.pricingType,
-
-      // Automatically generated
-      revenueModel,
-
-      // Automatically generated
-      subscriptionRequired,
-
+      maxTags:
+        serviceData.maxTags ?? 5,
     });
 
+    let location = null;
 
-  // 5. Create metadata values after service exists
+    if (
+      serviceData.serviceType === "PHYSICAL" &&
+      serviceData.location
+    ) {
+      location = await createLocation(tx, {
+        serviceId: service.id,
 
-  if (
-    data.metadata &&
-    data.metadata.length
-  ) {
+        locationName:
+          serviceData.location.locationName,
 
-    await prisma.serviceMetadataValue.createMany({
+        addressLine1:
+          serviceData.location.addressLine1,
 
-      data:
-        data.metadata.map(item => ({
+        addressLine2:
+          serviceData.location.addressLine2,
 
-          serviceId: service.id,
+        city:
+          serviceData.location.city,
 
-          fieldId: item.fieldId,
+        state:
+          serviceData.location.state,
 
-          value: item.value,
+        postalCode:
+          serviceData.location.postalCode,
 
-        })),
+        country:
+          serviceData.location.country ?? "India",
 
-    });
+        latitude: coordinates.latitude,
 
-  }
+        longitude: coordinates.longitude,
 
+        serviceRadiusKm:
+          serviceData.location.serviceRadiusKm,
+      });
+    }
 
-  return service;
-
+    return {
+      ...service,
+      location,
+    };
+  });
 };

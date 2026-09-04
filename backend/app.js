@@ -10,7 +10,6 @@ import servicePackageRoutes from "./src/routes/servicePackage.routes.js";
 import serviceRoutes from "./src/routes/service.routes.js";
 
 
-
 import { errorHandler } from "./src/middlewares/error.middleware.js";
 
 
@@ -25,16 +24,16 @@ app.use("/api/auth", authRoutes);
 app.use("/api/service-providers", serviceProviderRoutes);
 app.use("/api/categories",categoryRoutes);
 app.use(
-"/api/services",
-serviceRoutes
+    "/api/services",
+    serviceRoutes
 );
 app.use(
-"/api/metadata-fields",
-metadataFieldRoutes
+    "/api/metadata-fields",
+    metadataFieldRoutes
 );
 app.use(
-"/api/service-packages",
-servicePackageRoutes
+    "/api/service-packages",
+    servicePackageRoutes
 );
 
 

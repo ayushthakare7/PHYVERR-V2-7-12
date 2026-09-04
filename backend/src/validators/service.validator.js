@@ -1,75 +1,86 @@
 import { z } from "zod";
+import { createLocationSchema } from "./location.validator.js";
 
-const optionalString = z
-  .string()
-  .trim()
-  .optional();
+export const createServiceSchema = z
+  .object({
+    title: z
+      .string()
+      .trim()
+      .min(3)
+      .max(150),
 
-  export const createServiceSchema = z
-.object({
+    description: z
+      .string()
+      .trim()
+      .min(20),
 
-title: z
-.string()
-.trim()
-.min(3)
-.max(150),
+    categoryId: z
+      .string()
+      .cuid(),
 
+    subcategoryId: z
+      .string()
+      .cuid(),
 
-description: z
-.string()
-.trim()
-.min(20),
+    serviceType: z.enum([
+      "REMOTE",
+      "PHYSICAL",
+    ]),
 
+    pricingType: z.enum([
+      "FIXED",
+      "VARIABLE",
+      "INSPECTION",
+    ]),
 
-categoryId: z
-.string()
-.cuid(),
+    revenueModel: z.enum([
+      "COMMISSION",
+      "SUBSCRIPTION",
+    ]),
 
+    subscriptionRequired: z
+      .boolean()
+      .optional()
+      .default(false),
 
-subcategoryId: z
-.string()
-.cuid(),
+    metadata: z
+      .array(
+        z.object({
+          fieldId: z.string().cuid(),
+          value: z.any(),
+        }).strict()
+      )
+      .optional()
+      .default([]),
 
+    location: createLocationSchema.optional(),
 
+  })
+  .superRefine((data, ctx) => {
 
-serviceType: z.enum([
-"REMOTE",
-"PHYSICAL"
-]),
+    if (
+      data.serviceType === "PHYSICAL" &&
+      !data.location
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["location"],
+        message:
+          "Location is required for physical services",
+      });
+    }
 
+    if (
+      data.serviceType === "REMOTE" &&
+      data.location
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["location"],
+        message:
+          "Location is not allowed for remote services",
+      });
+    }
 
-pricingType: z.enum([
-"FIXED",
-"VARIABLE",
-"INSPECTION"
-]),
-
-
-
-subscriptionRequired: z
-.boolean()
-.optional()
-.default(false),
-
-
-
-metadata:z
-.array(
- z.object({
-
-   fieldId:z
-   .string()
-   .cuid(),
-
-
-   value:z.any()
-
- })
-)
-.optional()
-.default([])
-
-
-
-})
-.strict();
+  })
+  .strict();

@@ -1,12 +1,11 @@
 import prisma from "../db.js";
 
 
-export const createService = async (data) => {
-  return prisma.service.create({
+export const createService = async (tx, data) => {
+  return tx.service.create({
     data,
   });
 };
-
 
 export const findServiceById = async (serviceId) => {
   return prisma.service.findUnique({
@@ -20,6 +19,7 @@ export const findServiceById = async (serviceId) => {
       tags: true,
       gallery: true,
       requirements: true,
+      location:true,
     },
   });
 };
@@ -35,6 +35,7 @@ export const findServicesByProviderId = async (providerId) => {
       category: true,
       subcategory: true,
       tags: true,
+      location:true,
     },
 
     orderBy: {

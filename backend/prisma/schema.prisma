@@ -704,21 +704,6 @@ model Service {
   availabilityStatus ServiceAvailabilityStatus @default(AVAILABLE)
 
   rejectionReason String?
-
-  /**
-   * | Physical service location
-   */
-  locationName String?
-  addressLine1 String?
-  addressLine2 String?
-  city         String?
-  state        String?
-  postalCode   String?
-  country      String? @default("India")
-
-  latitude  Decimal? @db.Decimal(10, 7)
-  longitude Decimal? @db.Decimal(10, 7)
-
   /**
    * | Pricing configuration
    */
@@ -734,6 +719,8 @@ model Service {
    * | Subscription requirement
    */
   subscriptionRequired Boolean @default(false)
+
+  location Location?
 
   maxTags Int @default(5)
 
@@ -769,6 +756,38 @@ model Service {
   @@index([revenueModel])
   @@index([approvalStatus])
   @@index([availabilityStatus])
+}
+
+model Location {
+  id String @id @default(cuid())
+
+  serviceId String  @unique
+  service   Service @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+
+  locationName String?
+  addressLine1 String?
+  addressLine2 String?
+  city         String?
+  state        String?
+  postalCode   String?
+  country      String? @default("India")
+
+  latitude  Decimal @db.Decimal(10, 7)
+  longitude Decimal @db.Decimal(10, 7)
+
+   /**
+   * | Circular service visibility radius
+   * | Example: 5.00 = visible within 5 km
+   */
+  serviceRadiusKm Decimal @db.Decimal(8, 2)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([latitude, longitude])
+  @@index([city])
+  @@index([state])
+  @@index([postalCode])
 }
 
 model ServiceMetadataValue {
