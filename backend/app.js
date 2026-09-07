@@ -8,6 +8,7 @@ import categoryRoutes from "./src/routes/category.routes.js";
 import metadataFieldRoutes from "./src/routes/metadataField.routes.js";
 import servicePackageRoutes from "./src/routes/servicePackage.routes.js";
 import serviceRoutes from "./src/routes/service.routes.js";
+import availabilityRoutes from "./src/routes/serviceAvailability.routes.js";
 
 
 import { errorHandler } from "./src/middlewares/error.middleware.js";
@@ -34,6 +35,10 @@ app.use(
 app.use(
     "/api/service-packages",
     servicePackageRoutes
+);
+app.use(
+    "/api/services/availability",
+    availabilityRoutes,
 );
 
 
