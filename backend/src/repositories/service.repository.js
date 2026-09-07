@@ -14,6 +14,7 @@ export const findServiceById = async (serviceId) => {
     },
 
     include: {
+      provider:true,
       category: true,
       subcategory: true,
       tags: true,
