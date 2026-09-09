@@ -6,40 +6,49 @@ import kycRoutes from "./src/routes/kyc.routes.js";
 import taxProfileRoutes from "./src/routes/taxProfile.routes.js";
 import categoryRoutes from "./src/routes/category.routes.js";
 import metadataFieldRoutes from "./src/routes/metadataField.routes.js";
-import servicePackageRoutes from "./src/routes/servicePackage.routes.js";
 import serviceRoutes from "./src/routes/service.routes.js";
-import availabilityRoutes from "./src/routes/serviceAvailability.routes.js";
+import serviceAvailabilityRoutes from "./src/routes/serviceAvailability.routes.js";
+import serviceRequirementRoutes from "./src/routes/serviceRequirement.routes.js";
+import servicePackageRoutes
+  from "./src/routes/servicePackage.routes.js";
 
+  
+  
+  import { errorHandler } from "./src/middlewares/error.middleware.js";
+  
+  
+  
+  const app = express();
+  
+  app.use(express.json());
+  
+  app.use("/api/auth", authRoutes);
 
-import { errorHandler } from "./src/middlewares/error.middleware.js";
+  app.use("/api/service-providers/tax-profile",taxProfileRoutes);
+  app.use("/api/service-providers/kyc", kycRoutes);
+  app.use("/api/service-providers", serviceProviderRoutes);
 
-
-
-const app = express();
-
-app.use(express.json());
-
-app.use("/api/service-providers/tax-profile",taxProfileRoutes);
-app.use("/api/service-providers/kyc", kycRoutes);
-app.use("/api/auth", authRoutes);
-app.use("/api/service-providers", serviceProviderRoutes);
-app.use("/api/categories",categoryRoutes);
-app.use(
-    "/api/services",
-    serviceRoutes
-);
-app.use(
-    "/api/metadata-fields",
-    metadataFieldRoutes
-);
-app.use(
-    "/api/service-packages",
-    servicePackageRoutes
-);
-app.use(
-    "/api/services/availability",
-    availabilityRoutes,
-);
+  app.use("/api/categories",categoryRoutes);
+  app.use(
+      "/api/services",
+      serviceRoutes
+    );
+    app.use(
+        "/api/metadata-fields",
+        metadataFieldRoutes
+    );
+    app.use(
+        "/api/services/availability",
+        serviceAvailabilityRoutes,
+    );
+    app.use(
+        "/api/services/requirements",
+        serviceRequirementRoutes,
+    );
+    app.use(
+      "/api/services/packages",
+      servicePackageRoutes
+    );
 
 
 app.use(errorHandler);

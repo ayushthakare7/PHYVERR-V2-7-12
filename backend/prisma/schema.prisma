@@ -328,6 +328,12 @@ enum KycDocumentType {
   OTHER
 }
 
+enum DeliveryTimeUnit {
+  HOURS
+  DAYS
+  WEEKS
+}
+
 /**
  * |--------------------------------------------------------------------------
  * | USER / AUTHENTICATION
@@ -707,8 +713,10 @@ model Service {
   /**
    * | Pricing configuration
    */
+  inspectionRequired Boolean @default(false)
   inspectionFeeType InspectionFeeType?
   inspectionFee     Decimal?           @db.Decimal(12, 2)
+
 
   /**
    * | Commission configuration
@@ -824,7 +832,8 @@ model ServicePackage {
 
   price Decimal @db.Decimal(12, 2)
 
-  deliveryDays Int?
+  deliveryTime Int
+  deliveryTimeUnit DeliveryTimeUnit @default(DAYS)
 
   revisions Int?
 
