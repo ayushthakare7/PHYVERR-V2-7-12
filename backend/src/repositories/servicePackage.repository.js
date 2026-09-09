@@ -1,64 +1,94 @@
 import prisma from "../db.js";
 
 
-export const createPackage = async(data)=>{
-
-    return prisma.servicePackage.create({
-        data
-    });
-
+/**
+ * Create service package
+ */
+export const createServicePackage = async (
+  data
+) => {
+  return prisma.servicePackage.create({
+    data,
+  });
 };
 
 
-
-export const findServiceById = async(serviceId)=>{
-
-    return prisma.service.findUnique({
-
-        where:{
-            id:serviceId
-        }
-
-    });
-
+/**
+ * Get service package by ID
+ */
+export const findServicePackageById = async (
+  packageId
+) => {
+  return prisma.servicePackage.findUnique({
+    where: {
+      id: packageId,
+    },
+  });
 };
 
 
+/**
+ * Get all packages of a service
+ */
+export const findPackagesByServiceId = async (
+  serviceId
+) => {
+  return prisma.servicePackage.findMany({
+    where: {
+      serviceId,
+    },
 
-export const findPackageByType = async(
-    serviceId,
-    type
-)=>{
-
-    return prisma.servicePackage.findUnique({
-
-        where:{
-            serviceId_type:{
-                serviceId,
-                type
-            }
-        }
-
-    });
-
+    orderBy: {
+      price: "asc",
+    },
+  });
 };
 
 
+/**
+ * Get package by service + package type
+ */
+export const findPackageByServiceAndType = async (
+  serviceId,
+  type
+) => {
+  return prisma.servicePackage.findUnique({
+    where: {
+      serviceId_type: {
+        serviceId,
+        type,
+      },
+    },
+  });
+};
 
-export const getPackagesByService =
-async(serviceId)=>{
 
-    return prisma.servicePackage.findMany({
+/**
+ * Update service package
+ */
+export const updateServicePackage = async (
+  packageId,
+  data
+) => {
+  return prisma.servicePackage.update({
+    where: {
+      id: packageId,
+    },
 
-        where:{
-            serviceId,
-            isActive:true
-        },
+    data,
+  });
+};
 
-        orderBy:{
-            createdAt:"asc"
-        }
 
-    });
-
+/**
+ * Delete service package
+ */
+export const deleteServicePackage = async (
+  packageId
+) => {
+  return prisma.servicePackage.delete({
+    where: {
+      id: packageId,
+    },
+  });
 };

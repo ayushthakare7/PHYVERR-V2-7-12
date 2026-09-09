@@ -1,10 +1,11 @@
 import { z } from "zod";
 
+
+/**
+ * Create service package
+ */
 export const createServicePackageSchema = z
   .object({
-    serviceId: z
-      .string()
-      .cuid(),
 
     type: z.enum([
       "BASIC",
@@ -12,36 +13,90 @@ export const createServicePackageSchema = z
       "PREMIUM",
     ]),
 
-    name: z
-      .string()
-      .trim()
-      .min(2)
-      .max(100),
+    name: z.string().trim().max(200),
 
     description: z
       .string()
       .trim()
-      .max(500)
+      .max(2000)
       .optional(),
 
-    price: z
+    price: z.coerce
       .number()
       .positive(),
 
-    deliveryDays: z
+    deliveryTime: z.coerce
       .number()
       .int()
-      .positive()
-      .optional(),
+      .positive(),
 
-    revisions: z
+    deliveryTimeUnit: z.enum([
+      "HOURS",
+      "DAYS",
+      "WEEKS",
+    ]),
+
+    revisions: z.coerce
       .number()
       .int()
       .min(0)
       .optional(),
 
-    features: z
-      .any()
+    isActive: z
+      .boolean()
+      .default(true),
+  })
+  .strict();
+
+
+/**
+ * Update service package
+ */
+export const updateServicePackageSchema = z
+  .object({
+    type: z
+      .enum([
+        "BASIC",
+        "STANDARD",
+        "PREMIUM",
+      ])
+      .optional(),
+
+    name: z.string().trim().max(200),
+
+    description: z
+      .string()
+      .trim()
+      .max(2000)
+      .optional(),
+
+    price: z.coerce
+      .number()
+      .positive()
+      .optional(),
+
+    deliveryTime: z.coerce
+      .number()
+      .int()
+      .positive()
+      .optional(),
+
+    deliveryTimeUnit: z
+      .enum([
+        "HOURS",
+        "DAYS",
+        "WEEKS",
+      ])
+      .optional(),
+
+    revisions: z.coerce
+      .number()
+      .int()
+      .min(0)
+      .optional(),
+
+    isActive: z
+      .boolean()
       .optional(),
   })
   .strict();

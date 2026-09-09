@@ -1,41 +1,56 @@
 import express from "express";
 
 import {
-createPackage,
-getPackages
-}
-from "../controllers/servicePackage.controller.js";
-
-
-import {
-createServicePackageSchema
-}
-from "../validators/servicePackage.validator.js";
-
-
-import {
-validate
-}
-from "../middlewares/validate.middleware.js";
+  createServicePackageSchema,
+  updateServicePackageSchema,
+} from "../validators/servicePackage.validator.js";
+import { authenticate } from "../middlewares/auth.middleware.js";
+import { validate } from "../middlewares/validate.middleware.js";
+import { createPackage, deletePackage, getPackages, updatePackage } from "../controllers/servicePackage.controller.js";
 
 
 const router = express.Router();
 
 
-
+/**
+ * Create package
+ */
 router.post(
-"/",
-validate(createServicePackageSchema),
-createPackage
+  "/:serviceId/packages",
+  authenticate,
+  validate(createServicePackageSchema),
+  createPackage
 );
 
 
-
+/**
+ * Get packages
+ */
 router.get(
-"/service/:serviceId",
-getPackages
+  "/:serviceId/packages",
+  getPackages
 );
 
+
+/**
+ * Update package
+ */
+router.patch(
+  "/:serviceId/packages/:packageId",
+  authenticate,
+  validate(updateServicePackageSchema),
+  updatePackage
+);
+
+
+/**
+ * Delete package
+ */
+router.delete(
+  "/:serviceId/packages/:packageId",
+  authenticate,
+  deletePackage
+);
 
 
 export default router;
