@@ -39,7 +39,7 @@ router.patch(
 );
 
 router.patch(
-  "/verify",
+  "/admin/verify",
   authenticate,
   verifyTaxProfile
 );
