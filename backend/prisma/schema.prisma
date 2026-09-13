@@ -68,9 +68,10 @@ enum RevenueModel {
 enum ServiceApprovalStatus {
   DRAFT
   PENDING_REVIEW
-  APPROVED
+  AVAILABLE
   REJECTED
-  REVISION_REQUIRED
+  PAUSED
+  SUSPENDED
 }
 
 enum ServiceAvailabilityStatus {
@@ -931,6 +932,10 @@ model ServiceGallery {
   type GalleryType
 
   url String
+
+  publicId String
+
+  resourceType String
 
   title String?
 

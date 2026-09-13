@@ -20,6 +20,6 @@ router.patch("/", authenticate, updateKyc);
 
 router.get("/status", authenticate, getKycStatus);
 
-router.patch("/verify", authenticate, verifyKyc);
+router.patch("/admin/verify", authenticate, verifyKyc);
 
 export default router;

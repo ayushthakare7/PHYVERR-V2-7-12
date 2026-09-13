@@ -9,8 +9,9 @@ import metadataFieldRoutes from "./src/routes/metadataField.routes.js";
 import serviceRoutes from "./src/routes/service.routes.js";
 import serviceAvailabilityRoutes from "./src/routes/serviceAvailability.routes.js";
 import serviceRequirementRoutes from "./src/routes/serviceRequirement.routes.js";
-import servicePackageRoutes
-  from "./src/routes/servicePackage.routes.js";
+import servicePackageRoutes from "./src/routes/servicePackage.routes.js";
+import serviceGalleryRoutes from "./src/routes/serviceGallery.routes.js";
+import servicePublishRoutes from "./src/routes/servicePublish.routes.js";
 
   
   
@@ -49,6 +50,8 @@ import servicePackageRoutes
       "/api/services/packages",
       servicePackageRoutes
     );
+    app.use("/api/services/gallery", serviceGalleryRoutes);
+    app.use("/api/services/publish", servicePublishRoutes);
 
 
 app.use(errorHandler);

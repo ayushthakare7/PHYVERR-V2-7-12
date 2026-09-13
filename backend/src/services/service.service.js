@@ -121,3 +121,67 @@ export const createNewService = async (serviceData) => {
     };
   });
 };
+
+
+// Admin: get pending services
+export const getPendingServices = async () => {
+  return serviceRepository.findPendingServices();
+};
+
+
+// Admin: get complete service
+export const getServiceForAdmin = async (serviceId) => {
+  const service =
+    await serviceRepository.findServiceForAdmin(serviceId);
+
+  if (!service) {
+    throw new Error("Service not found");
+  }
+
+  return service;
+};
+
+
+// Admin: approve service
+export const approveService = async (serviceId) => {
+  const service =
+    await serviceRepository.findServiceForAdmin(serviceId);
+
+  if (!service) {
+    throw new Error("Service not found");
+  }
+
+  if (service.approvalStatus !== "PENDING_REVIEW") {
+    throw new Error(
+      `Service cannot be approved from ${service.approvalStatus} status`
+    );
+  }
+
+  return serviceRepository.approveService(serviceId);
+};
+
+
+// Admin: reject service
+export const rejectService = async (serviceId, reason) => {
+  const service =
+    await serviceRepository.findServiceForAdmin(serviceId);
+
+  if (!service) {
+    throw new Error("Service not found");
+  }
+
+  if (service.approvalStatus !== "PENDING_REVIEW") {
+    throw new Error(
+      `Service cannot be rejected from ${service.approvalStatus} status`
+    );
+  }
+
+  if (!reason || !reason.trim()) {
+    throw new Error("Rejection reason is required");
+  }
+
+  return serviceRepository.rejectService(
+    serviceId,
+    reason.trim()
+  );
+};
