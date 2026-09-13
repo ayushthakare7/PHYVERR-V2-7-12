@@ -1,12 +1,17 @@
 import express from "express";
 
 import {
- createService
+    approveService,
+ createService,
+ getPendingServices,
+ getServiceForAdmin,
+ rejectService
 } from "../controllers/service.controller.js";
 
 
 import {
- createServiceSchema
+ createServiceSchema,
+ rejectServiceSchema
 } from "../validators/service.validator.js";
 
 
@@ -29,6 +34,39 @@ router.post(
  authenticate,
  validate(createServiceSchema),
  createService
+);
+
+
+// Admin: pending services
+router.get(
+  "/admin/services/pending",
+  authenticate,
+  getPendingServices
+);
+
+
+// Admin: complete service details
+router.get(
+  "/admin/services/:serviceId",
+  authenticate,
+  getServiceForAdmin
+);
+
+
+// Admin: approve service
+router.post(
+  "/admin/services/:serviceId/approve",
+  authenticate,
+  approveService
+);
+
+
+// Admin: reject service
+router.post(
+  "/admin/services/:serviceId/reject",
+  authenticate,
+  validate(rejectServiceSchema),
+  rejectService
 );
 
 

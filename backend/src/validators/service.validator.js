@@ -84,3 +84,11 @@ export const createServiceSchema = z
 
   })
   .strict();
+
+  export const rejectServiceSchema = z.object({
+  reason: z
+    .string()
+    .trim()
+    .min(5, "Rejection reason must be at least 5 characters")
+    .max(1000, "Rejection reason cannot exceed 1000 characters"),
+});

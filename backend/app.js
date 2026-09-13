@@ -11,6 +11,7 @@ import serviceAvailabilityRoutes from "./src/routes/serviceAvailability.routes.j
 import serviceRequirementRoutes from "./src/routes/serviceRequirement.routes.js";
 import servicePackageRoutes from "./src/routes/servicePackage.routes.js";
 import serviceGalleryRoutes from "./src/routes/serviceGallery.routes.js";
+import servicePublishRoutes from "./src/routes/servicePublish.routes.js";
 
   
   
@@ -50,6 +51,7 @@ import serviceGalleryRoutes from "./src/routes/serviceGallery.routes.js";
       servicePackageRoutes
     );
     app.use("/api/services/gallery", serviceGalleryRoutes);
+    app.use("/api/services/publish", servicePublishRoutes);
 
 
 app.use(errorHandler);

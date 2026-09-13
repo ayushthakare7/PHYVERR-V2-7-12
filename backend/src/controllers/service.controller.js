@@ -36,3 +36,97 @@ export const createService = async (req, res) => {
     });
   }
 };
+
+// Admin: get pending services
+export const getPendingServices = async (req, res) => {
+  try {
+    const services = await serviceService.getPendingServices();
+
+    return res.status(200).json({
+      success: true,
+      data: services,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
+
+
+// Admin: get complete service
+export const getServiceForAdmin = async (req, res) => {
+  try {
+    const { serviceId } = req.params;
+
+    const service =
+      await serviceService.getServiceForAdmin(serviceId);
+
+    return res.status(200).json({
+      success: true,
+      data: service,
+    });
+  } catch (error) {
+    const statusCode =
+      error.message === "Service not found" ? 404 : 500;
+
+    return res.status(statusCode).json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
+
+
+// Admin: approve service
+export const approveService = async (req, res) => {
+  try {
+    const { serviceId } = req.params;
+
+    const service =
+      await serviceService.approveService(serviceId);
+
+    return res.status(200).json({
+      success: true,
+      message: "Service approved successfully",
+      data: service,
+    });
+  } catch (error) {
+    const statusCode =
+      error.message === "Service not found" ? 404 : 400;
+
+    return res.status(statusCode).json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
+
+
+// Admin: reject service
+export const rejectService = async (req, res) => {
+  try {
+    const { serviceId } = req.params;
+
+    const service =
+      await serviceService.rejectService(
+        serviceId,
+        req.body.reason
+      );
+
+    return res.status(200).json({
+      success: true,
+      message: "Service rejected successfully",
+      data: service,
+    });
+  } catch (error) {
+    const statusCode =
+      error.message === "Service not found" ? 404 : 400;
+
+    return res.status(statusCode).json({
+      success: false,
+      message: error.message,
+    });
+  }
+};

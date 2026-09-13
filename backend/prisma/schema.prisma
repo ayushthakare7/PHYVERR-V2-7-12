@@ -68,9 +68,10 @@ enum RevenueModel {
 enum ServiceApprovalStatus {
   DRAFT
   PENDING_REVIEW
-  APPROVED
+  AVAILABLE
   REJECTED
-  REVISION_REQUIRED
+  PAUSED
+  SUSPENDED
 }
 
 enum ServiceAvailabilityStatus {
