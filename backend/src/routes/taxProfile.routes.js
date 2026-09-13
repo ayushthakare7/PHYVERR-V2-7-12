@@ -7,7 +7,7 @@ import {
   verifyTaxProfile,
 } from "../controllers/taxProfile.controller.js";
 
-import { authenticate } from "../middlewares/auth.middleware.js";
+import { adminOnly, authenticate } from "../middlewares/auth.middleware.js";
 
 import {
   createTaxProfileSchema,
@@ -40,7 +40,7 @@ router.patch(
 
 router.patch(
   "/admin/verify",
-  authenticate,
+  adminOnly,
   verifyTaxProfile
 );
 

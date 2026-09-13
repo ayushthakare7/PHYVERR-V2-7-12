@@ -15,6 +15,7 @@ import {
 
 
 import { validate } from "../middlewares/validate.middleware.js";
+import { adminOnly } from "../middlewares/auth.middleware.js";
 
 
 const router = express.Router();
@@ -26,6 +27,7 @@ const router = express.Router();
  */
 router.post(
   "/",
+  adminOnly,
   validate(createCategorySchema),
   createCategory
 );
@@ -47,6 +49,7 @@ router.get(
  */
 router.post(
   "/subcategory",
+  adminOnly,
   validate(createSubcategorySchema),
   createSubcategory
 );

@@ -15,6 +15,7 @@ from "../validators/metadataField.validator.js";
 
 import { validate }
 from "../middlewares/validate.middleware.js";
+import { adminOnly } from "../middlewares/auth.middleware.js";
 
 
 const router = express.Router();
@@ -23,6 +24,7 @@ const router = express.Router();
 
 router.post(
 "/",
+adminOnly,
 validate(createMetadataFieldSchema),
 createMetadataField
 );
