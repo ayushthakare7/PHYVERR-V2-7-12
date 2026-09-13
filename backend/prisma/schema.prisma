@@ -932,6 +932,10 @@ model ServiceGallery {
 
   url String
 
+  publicId String
+
+  resourceType String
+
   title String?
 
   fileName String?
