@@ -12,6 +12,7 @@ import serviceRequirementRoutes from "./src/routes/serviceRequirement.routes.js"
 import servicePackageRoutes from "./src/routes/servicePackage.routes.js";
 import serviceGalleryRoutes from "./src/routes/serviceGallery.routes.js";
 import servicePublishRoutes from "./src/routes/servicePublish.routes.js";
+import paymentRoutes from "./src/routes/payment.routes.js";
 
   
   
@@ -21,7 +22,18 @@ import servicePublishRoutes from "./src/routes/servicePublish.routes.js";
   
   const app = express();
   
-  app.use(express.json());
+  app.use(
+  express.json({
+    verify: (
+      req,
+      res,
+      buffer
+    ) => {
+      req.rawBody =
+        buffer.toString("utf8");
+    },
+  })
+);
   
   app.use("/api/auth", authRoutes);
 
@@ -52,6 +64,10 @@ import servicePublishRoutes from "./src/routes/servicePublish.routes.js";
     );
     app.use("/api/services/gallery", serviceGalleryRoutes);
     app.use("/api/services/publish", servicePublishRoutes);
+    app.use(
+  "/api/payments",
+  paymentRoutes
+); 
 
 
 app.use(errorHandler);
