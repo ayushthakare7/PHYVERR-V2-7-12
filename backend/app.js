@@ -13,6 +13,7 @@ import servicePackageRoutes from "./src/routes/servicePackage.routes.js";
 import serviceGalleryRoutes from "./src/routes/serviceGallery.routes.js";
 import servicePublishRoutes from "./src/routes/servicePublish.routes.js";
 import paymentRoutes from "./src/routes/payment.routes.js";
+import clientProfileRoutes from "./src/routes/clientProfile.routes.js";
 
   
   
@@ -69,6 +70,10 @@ import paymentRoutes from "./src/routes/payment.routes.js";
   paymentRoutes
 ); 
 
+app.use(
+  "/api/client-profile",
+  clientProfileRoutes
+);
 
 app.use(errorHandler);
 

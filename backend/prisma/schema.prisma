@@ -419,8 +419,36 @@ model ClientProfile {
   state   String?
   country String? @default("India")
 
+  location ClientLocation?
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+model ClientLocation {
+  id String @id @default(cuid())
+
+  clientProfileId String @unique
+  clientProfile   ClientProfile @relation(fields: [clientProfileId],references: [id],onDelete: Cascade)
+
+  locationName String?
+  addressLine1 String?
+  addressLine2 String?
+  city         String?
+  state        String?
+  postalCode   String?
+  country      String? @default("India")
+
+  latitude  Decimal @db.Decimal(10, 7)
+  longitude Decimal @db.Decimal(10, 7)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([latitude, longitude])
+  @@index([city])
+  @@index([state])
+  @@index([postalCode])
 }
 
 model Session {
