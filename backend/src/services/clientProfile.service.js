@@ -1,4 +1,5 @@
 import * as clientProfileRepository from "../repositories/clientProfile.repository.js";
+import { geocodeAddress } from "./geocoding.service.js";
 
 /**
  * Get client profile
@@ -71,14 +72,11 @@ export const upsertClientLocation = async (
   userId,
   data
 ) => {
-  const profile =
+    let coordinates=null
+    const profile =
     await clientProfileRepository.findByUserId(userId);
 
-  if (!profile) {
-    throw new Error("Client profile not found");
-  }
-
-  const locationData = {
+    const location = {
     locationName: data.locationName ?? null,
     addressLine1: data.addressLine1 ?? null,
     addressLine2: data.addressLine2 ?? null,
@@ -86,10 +84,20 @@ export const upsertClientLocation = async (
     state: data.state ?? null,
     postalCode: data.postalCode ?? null,
     country: data.country ?? "India",
-
-    latitude: data.latitude,
-    longitude: data.longitude,
   };
+
+    coordinates= await geocodeAddress(location)
+
+  if (!profile) {
+    throw new Error("Client profile not found");
+  }
+
+  const locationData = {
+    ...location,
+    latitude: coordinates.latitude,
+    longitude: coordinates.longitude,
+  };
+
 
   return clientProfileRepository.upsertLocation(
     profile.id,
