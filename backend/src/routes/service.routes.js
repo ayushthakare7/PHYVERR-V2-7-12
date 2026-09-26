@@ -21,6 +21,7 @@ import {
 
 
 import {
+    adminOnly,
  authenticate
 } from "../middlewares/auth.middleware.js";
 
@@ -40,7 +41,7 @@ router.post(
 // Admin: pending services
 router.get(
   "/admin/services/pending",
-  authenticate,
+  adminOnly,
   getPendingServices
 );
 
@@ -48,7 +49,7 @@ router.get(
 // Admin: complete service details
 router.get(
   "/admin/services/:serviceId",
-  authenticate,
+  adminOnly,
   getServiceForAdmin
 );
 
@@ -56,7 +57,7 @@ router.get(
 // Admin: approve service
 router.post(
   "/admin/services/:serviceId/approve",
-  authenticate,
+  adminOnly,
   approveService
 );
 
@@ -64,7 +65,7 @@ router.post(
 // Admin: reject service
 router.post(
   "/admin/services/:serviceId/reject",
-  authenticate,
+  adminOnly,
   validate(rejectServiceSchema),
   rejectService
 );

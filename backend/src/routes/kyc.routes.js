@@ -8,7 +8,7 @@ import {
   verifyKyc,
 } from "../controllers/kyc.controller.js";
 
-import { authenticate } from "../middlewares/auth.middleware.js";
+import { adminOnly, authenticate } from "../middlewares/auth.middleware.js";
 
 const router = express.Router();
 
@@ -20,6 +20,6 @@ router.patch("/", authenticate, updateKyc);
 
 router.get("/status", authenticate, getKycStatus);
 
-router.patch("/admin/verify", authenticate, verifyKyc);
+router.patch("/admin/verify", adminOnly, verifyKyc);
 
 export default router;
