@@ -14,6 +14,7 @@ import serviceGalleryRoutes from "./src/routes/serviceGallery.routes.js";
 import servicePublishRoutes from "./src/routes/servicePublish.routes.js";
 import paymentRoutes from "./src/routes/payment.routes.js";
 import clientProfileRoutes from "./src/routes/clientProfile.routes.js";
+import orderRoutes from "./src/routes/order.routes.js";
 
   
   
@@ -74,6 +75,8 @@ app.use(
   "/api/client-profile",
   clientProfileRoutes
 );
+
+app.use("/api/order", orderRoutes);
 
 app.use(errorHandler);
 

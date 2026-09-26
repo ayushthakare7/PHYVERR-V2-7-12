@@ -12,6 +12,7 @@ import {
   updateClientProfileSchema,
   clientLocationSchema,
 } from "../validators/clientProfile.validator.js";
+import { deleteClientLocation } from "../services/clientProfile.service.js";
 
 const router = express.Router();
 
@@ -61,5 +62,6 @@ router.delete(
   authenticate,
   clientProfileController.deleteClientLocation
 );
+
 
 export default router;
