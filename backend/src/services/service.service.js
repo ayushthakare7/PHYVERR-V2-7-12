@@ -185,3 +185,81 @@ export const rejectService = async (serviceId, reason) => {
     reason.trim()
   );
 };
+
+const distanceInKm = (lat1, lon1, lat2, lon2) => {
+  const toRadians = (degrees) => (degrees * Math.PI) / 180;
+  const dLat = toRadians(lat2 - lat1);
+  const dLon = toRadians(lon2 - lon1);
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRadians(lat1)) *
+      Math.cos(toRadians(lat2)) *
+      Math.sin(dLon / 2) ** 2;
+  return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+};
+
+const isWithinServiceRadius = (service, latitude, longitude) => {
+  if (service.serviceType === "REMOTE") return true;
+  if (latitude == null || longitude == null || !service.location) return false;
+
+  const location = service.location;
+  const serviceLatitude = Number(location.latitude);
+  const serviceLongitude = Number(location.longitude);
+  const serviceRadiusKm = Number(location.serviceRadiusKm);
+
+  if (
+    !Number.isFinite(serviceLatitude) ||
+    !Number.isFinite(serviceLongitude) ||
+    !Number.isFinite(serviceRadiusKm) ||
+    serviceRadiusKm < 0
+  ) return false;
+
+  return distanceInKm(latitude, longitude, serviceLatitude, serviceLongitude) <= serviceRadiusKm;
+};
+
+export const getPublicServices = async ({ search, categoryId, subcategoryId, serviceType, latitude, longitude }) => {
+  // Never expose a physical service as discoverable when the client has not
+  // supplied coordinates to verify the provider's service radius.
+  const requestedType = serviceType || null;
+  const effectiveType = requestedType || (latitude == null || longitude == null ? "REMOTE" : null);
+
+  const services = await serviceRepository.findPublicServices({
+    search,
+    categoryId,
+    subcategoryId,
+    serviceType: effectiveType,
+  });
+
+  return services
+    .filter((service) => isWithinServiceRadius(service, latitude, longitude))
+    .map((service) => {
+      const distanceKm = service.serviceType === "PHYSICAL" && latitude != null && longitude != null
+        ? distanceInKm(latitude, longitude, Number(service.location.latitude), Number(service.location.longitude))
+        : null;
+      const ratings = service.reviews.map((review) => review.rating);
+      const averageRating = ratings.length
+        ? Math.round((ratings.reduce((sum, rating) => sum + rating, 0) / ratings.length) * 10) / 10
+        : null;
+      return { ...service, distanceKm, averageRating, reviewCount: ratings.length };
+    });
+};
+
+export const getPublicServiceById = async (serviceId, { latitude, longitude }) => {
+  const service = await serviceRepository.findPublicServiceById(serviceId);
+  if (!service || !isWithinServiceRadius(service, latitude, longitude)) {
+    const error = new Error("Service not found");
+    error.statusCode = 404;
+    throw error;
+  }
+
+  const ratings = service.reviews.map((review) => review.rating);
+  const averageRating = ratings.length
+    ? Math.round((ratings.reduce((sum, rating) => sum + rating, 0) / ratings.length) * 10) / 10
+    : null;
+
+  const distanceKm = service.serviceType === "PHYSICAL" && latitude != null && longitude != null
+    ? distanceInKm(latitude, longitude, Number(service.location.latitude), Number(service.location.longitude))
+    : null;
+
+  return { ...service, distanceKm, averageRating, reviewCount: ratings.length };
+};
