@@ -3,6 +3,8 @@ import express from "express";
 import {
     approveService,
  createService,
+ getPublicServices,
+ getPublicServiceById,
  getPendingServices,
  getServiceForAdmin,
  rejectService
