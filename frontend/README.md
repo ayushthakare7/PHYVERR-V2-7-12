@@ -27,17 +27,20 @@ npm run preview
 
 ## Current milestone
 
-The initial experience includes:
+The client marketplace currently includes:
 - Premium, responsive marketplace landing page
-- Search across service title, category and provider
-- Category and service-mode filters
-- Service preview modal and save-to-favourites interaction (preview state)
-- Editable location preference (preview state)
-- Provider recruitment section
-- Mobile bottom navigation
-- Typed Axios API client ready for backend integration
+- Live categories and subcategories from the Express API
+- Live service search across title, description, category, subcategory and tags
+- Filters for all available, nearby physical, and remote services
+- Service detail preview with packages, provider profile summary, rating and price/quote display
+- Browser geolocation prompt for physical-service radius filtering
+- Loading, retry, empty, and API error states
+- Provider recruitment section and mobile bottom navigation
+- Typed Axios API client and React Query caching
 
-Service cards and location are currently demo data. Booking, authentication, provider onboarding, and real nearby discovery are not connected yet. These will be integrated against the existing Express endpoints without changing the backend auth flow.
+The marketplace no longer uses fabricated service-card fixtures. Public service discovery endpoints have been added under `GET /api/services/public` and `GET /api/services/public/:serviceId`. Physical services are returned only when coordinates are supplied and the client is within the provider's configured radius; remote services remain browseable without location permission. Exact provider street addresses are not included in public service responses.
+
+Booking, sign-in, saved-service persistence, and provider onboarding still need their dedicated frontend flows. The booking button explains the next step instead of pretending that a booking has been created.
 
 ## Structure
 
