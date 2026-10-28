@@ -577,3 +577,8 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
   .auth-wordmark { margin-bottom: 39px; }
   .auth-heading h2 { font-size: 34px; }
 }
+
+
+.catalogue-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; margin: 14px 0 17px; color: #85877c; font-size: 10px; }
+.catalogue-live-dot { width: 7px; height: 7px; border-radius: 50%; background: #78936b; box-shadow: 0 0 0 3px #78936b20; }
+.catalogue-meta code { margin-left: auto; max-width: 100%; overflow-wrap: anywhere; padding: 4px 7px; border-radius: 4px; background: #e5e4dc; color: #606458; font-size: 9px; }
