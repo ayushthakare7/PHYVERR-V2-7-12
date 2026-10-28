@@ -1,4 +1,5 @@
 import express from "express";
+import cors from "cors";
 
 import authRoutes from "./src/routes/auth.routes.js";
 import serviceProviderRoutes from "./src/routes/serviceProvider.routes.js";
@@ -23,6 +24,13 @@ import orderRoutes from "./src/routes/order.routes.js";
   
   
   const app = express();
+
+  // Allow the separate Vite/React frontend to call this API in development.
+  // Set FRONTEND_URL to the deployed frontend origin in production.
+  app.use(cors({
+    origin: process.env.FRONTEND_URL || "http://localhost:5173",
+    credentials: true,
+  }));
   
   app.use(
   express.json({
