@@ -259,7 +259,7 @@ export const findPublicServices = async ({ search, categoryId, subcategoryId, se
       { description: { contains: search, mode: "insensitive" } },
       { category: { name: { contains: search, mode: "insensitive" } } },
       { subcategory: { name: { contains: search, mode: "insensitive" } } },
-      { tags: { some: { tag: { name: { contains: search, mode: "insensitive" } } } },
+      { tags: { some: { tag: { name: { contains: search, mode: "insensitive" } } } } },
     ];
   }
 
