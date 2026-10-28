@@ -12,6 +12,8 @@ export default function AuthPage() {
   const location = useLocation();
   const navigate = useNavigate();
   const { signIn, isAuthenticated } = useAuth();
+  const returnTo = (location.state as { returnTo?: string } | null)?.returnTo;
+  const destination = returnTo && returnTo.startsWith("/") && !returnTo.startsWith("//") ? returnTo : "/";
   const [mode, setMode] = useState<AuthMode>(location.pathname.replace("/", "") as AuthMode);
   const pending = getPendingRegistration();
   const [username, setUsername] = useState("");
@@ -39,7 +41,7 @@ export default function AuthPage() {
 
   useEffect(() => {
     if (isAuthenticated && mode !== "verify-email" && mode !== "verify-phone") {
-      navigate("/", { replace: true });
+      navigate(destination, { replace: true });
     }
   }, [isAuthenticated, mode, navigate]);
 
