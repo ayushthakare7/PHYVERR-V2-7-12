@@ -1,59 +1,116 @@
 import {
   ArrowDownRight, ArrowRight, ArrowUpRight, BadgeCheck, BookOpen, BriefcaseBusiness,
   Check, ChevronDown, Compass, HeartHandshake, Home, Laptop, MapPin, Menu, Palette,
-  Search, ShieldCheck, Sparkles, Wrench, X, Zap
+  Search, ShieldCheck, Sparkles, Wrench, X, Zap, LoaderCircle, LocateFixed
 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Brand } from "../components/Brand";
-import { ServiceCard } from "./components/ServiceCard";
-import { ServiceDetailModal } from "./components/ServiceDetailModal";
-import { categories, services } from "../data/services";
-import type { Service, ServiceMode } from "../types/service";
+import { ServiceCard } from "../components/ServiceCard";
+import { ServiceDetailModal } from "../components/ServiceDetailModal";
+import { fetchCategories, fetchServices } from "../api/marketplace";
+import { getApiErrorMessage } from "../lib/api";
+import { categoryColors } from "../data/services";
+import type { MarketplaceCategory, Service, ServiceMode } from "../types/service";
 
-const categoryIcons = {
-  "Home services": Wrench,
-  "Design & creative": Palette,
-  Learning: BookOpen,
-  "Tech & digital": Laptop,
-  "Beauty & wellness": Sparkles,
-  "Events & more": BriefcaseBusiness,
+const fallbackIcon = Compass;
+const iconForCategory = (name: string) => {
+  const value = name.toLowerCase();
+  if (/home|repair|plumb|electric|clean|paint|carpent|appliance|maintain/.test(value)) return Wrench;
+  if (/design|creative|art|photo|video|write|music/.test(value)) return Palette;
+  if (/learn|teach|tutor|education|course|coach/.test(value)) return BookOpen;
+  if (/tech|digital|web|software|computer|market|seo/.test(value)) return Laptop;
+  if (/beauty|wellness|salon|fitness|health/.test(value)) return Sparkles;
+  if (/event|wedding|cater|party|business/.test(value)) return BriefcaseBusiness;
+  return fallbackIcon;
 };
 
-const categoryNotes: Record<string, string> = {
-  "Home services": "Helpful hands for everyday jobs",
-  "Design & creative": "Bring your ideas to life",
-  Learning: "Learn something new, your way",
-  "Tech & digital": "Smart support for the digital world",
-  "Beauty & wellness": "A little care goes a long way",
-  "Events & more": "Make the moments matter",
-};
+const categoryNotes = (category: MarketplaceCategory) =>
+  category.description || (category.serviceType === "REMOTE" ? "Services you can book online" : "Skilled help in your area");
 
 export default function ExplorePage() {
   const [query, setQuery] = useState("");
+  const [debouncedQuery, setDebouncedQuery] = useState("");
   const [mode, setMode] = useState<ServiceMode>("all");
-  const [activeCategory, setActiveCategory] = useState<string | null>(null);
+  const [activeCategory, setActiveCategory] = useState<MarketplaceCategory | null>(null);
+  const [activeSubcategoryId, setActiveSubcategoryId] = useState("");
   const [selectedService, setSelectedService] = useState<Service | null>(null);
-  const [location, setLocation] = useState("Durg, Chhattisgarh");
+  const [locationLabel, setLocationLabel] = useState("Add your location");
+  const [coordinates, setCoordinates] = useState<{ latitude: number; longitude: number } | null>(null);
   const [locationEditing, setLocationEditing] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [notice, setNotice] = useState("");
+  const [locating, setLocating] = useState(false);
 
-  const filteredServices = useMemo(() => {
-    const search = query.trim().toLowerCase();
-    return services.filter((service) => {
-      const matchesQuery = !search || [service.title, service.category, service.provider].some((value) => value.toLowerCase().includes(search));
-      const matchesMode = mode === "all" || service.mode === mode;
-      const matchesCategory = !activeCategory || service.category === activeCategory;
-      return matchesQuery && matchesMode && matchesCategory;
-    });
-  }, [query, mode, activeCategory]);
+  useEffect(() => {
+    const handle = window.setTimeout(() => setDebouncedQuery(query.trim()), 300);
+    return () => window.clearTimeout(handle);
+  }, [query]);
+
+  const categoryQuery = useQuery({
+    queryKey: ["marketplace-categories"],
+    queryFn: fetchCategories,
+    staleTime: 5 * 60 * 1000,
+  });
+
+  const servicesQuery = useQuery({
+    queryKey: ["marketplace-services", debouncedQuery, activeCategory?.id, activeSubcategoryId, mode, coordinates?.latitude, coordinates?.longitude],
+    queryFn: () => fetchServices({
+      search: debouncedQuery,
+      categoryId: activeCategory?.id,
+      subcategoryId: activeSubcategoryId || undefined,
+      serviceType: mode === "online" ? "REMOTE" : mode === "nearby" ? "PHYSICAL" : undefined,
+      latitude: coordinates?.latitude,
+      longitude: coordinates?.longitude,
+    }),
+    staleTime: 30 * 1000,
+    retry: 1,
+  });
+
+  const categories = useMemo(() => {
+    const all = categoryQuery.data ?? [];
+    if (mode === "online") return all.filter((category) => category.serviceType === "REMOTE");
+    if (mode === "nearby") return all.filter((category) => category.serviceType === "PHYSICAL");
+    return all;
+  }, [categoryQuery.data, mode]);
+
+  const filteredServices = servicesQuery.data ?? [];
 
   const scrollToServices = () => document.getElementById("services")?.scrollIntoView({ behavior: "smooth" });
 
-  const chooseCategory = (name: string) => {
-    setActiveCategory((current) => current === name ? null : name);
+  const chooseCategory = (category: MarketplaceCategory) => {
+    setActiveCategory((current) => current?.id === category.id ? null : category);
+    setActiveSubcategoryId("");
     setNotice("");
     scrollToServices();
+  };
+
+  const useMyLocation = () => {
+    if (!navigator.geolocation) {
+      setNotice("Your browser does not support location. You can continue browsing online services.");
+      return;
+    }
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        setCoordinates({ latitude: position.coords.latitude, longitude: position.coords.longitude });
+        setLocationLabel("Your current area");
+        setLocationEditing(false);
+        setLocating(false);
+        setNotice("Location enabled. Physical services will only appear when they cover your area.");
+      },
+      () => {
+        setLocating(false);
+        setNotice("Location permission was not granted. You can still browse online services.");
+      },
+      { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 },
+    );
+  };
+
+  const handleBook = (service: Service) => {
+    setSelectedService(null);
+    setNotice(`To book “${service.title}”, sign in or create your free client account. Booking will be connected to PHYVERR authentication next.`);
+    document.getElementById("services")?.scrollIntoView({ behavior: "smooth" });
   };
 
   return (
@@ -73,18 +130,23 @@ export default function ExplorePage() {
           </nav>
           <div className="header-actions">
             <button className="location-control" onClick={() => setLocationEditing(!locationEditing)} aria-expanded={locationEditing}>
-              <MapPin size={16} /><span>{location}</span><ChevronDown size={14} />
+              <MapPin size={16} /><span>{locationLabel}</span><ChevronDown size={14} />
             </button>
-            <button className="button button-dark sign-in-button" onClick={() => setNotice("Sign-in will connect to your existing PHYVERR authentication API.")}>Sign in <ArrowUpRight size={15} /></button>
+            <button className="button button-dark sign-in-button" onClick={() => setNotice("The sign-in screen will use PHYVERR's existing authentication API in the next step.")}>Sign in <ArrowUpRight size={15} /></button>
             <button className="mobile-menu-button" onClick={() => setMobileMenuOpen(!mobileMenuOpen)} aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}>{mobileMenuOpen ? <X /> : <Menu />}</button>
           </div>
         </div>
         {locationEditing && (
-          <form className="location-popover" onSubmit={(event) => { event.preventDefault(); setLocationEditing(false); setNotice("Location preference updated for this preview. Live nearby results will use your saved location after API integration."); }}>
-            <label htmlFor="location-input">Where do you need a service?</label>
-            <div className="location-input-row"><MapPin size={17} /><input id="location-input" value={location} onChange={(event) => setLocation(event.target.value)} autoFocus /><button type="submit" aria-label="Save location"><Check size={17} /></button></div>
-            <small>Nearby services will depend on your provider's service area.</small>
-          </form>
+          <div className="location-popover">
+            <strong>Find services around you</strong>
+            <p>We use your location only to check which physical service providers cover your area.</p>
+            <button type="button" className="button button-dark button-wide" onClick={useMyLocation} disabled={locating}>
+              {locating ? <LoaderCircle size={16} className="spin-icon" /> : <LocateFixed size={16} />}
+              {locating ? "Finding your area…" : "Use my current location"}
+            </button>
+            {coordinates && <button className="location-reset" onClick={() => { setCoordinates(null); setLocationLabel("Add your location"); setLocationEditing(false); }}>Remove saved location</button>}
+            <small>Your exact coordinates are used for distance filtering in this browsing session.</small>
+          </div>
         )}
       </header>
 
@@ -103,7 +165,7 @@ export default function ExplorePage() {
                 {query && <button type="button" className="clear-search" aria-label="Clear search" onClick={() => setQuery("")}><X size={16} /></button>}
                 <button className="search-submit" type="submit">Find a service <ArrowRight size={16} /></button>
               </form>
-              <div className="popular-searches"><span>Try:</span><button onClick={() => { setQuery("design"); scrollToServices(); }}>Logo design</button><i>·</i><button onClick={() => { setQuery("home"); scrollToServices(); }}>Home repairs</button><i>·</i><button onClick={() => { setQuery("learn"); scrollToServices(); }}>Tutoring</button></div>
+              <div className="popular-searches"><span>Try:</span><button onClick={() => { setQuery("design"); scrollToServices(); }}>Logo design</button><i>·</i><button onClick={() => { setQuery("repair"); scrollToServices(); }}>Home repairs</button><i>·</i><button onClick={() => { setQuery("teaching"); scrollToServices(); }}>Tutoring</button></div>
               <div className="hero-assurance"><span><ShieldCheck size={15} /> Clear prices</span><span><HeartHandshake size={15} /> Real people</span><span><BadgeCheck size={15} /> Work you can trust</span></div>
             </div>
             <div className="hero-visual">
@@ -124,43 +186,48 @@ export default function ExplorePage() {
         <section className="category-section section-wrap" id="categories">
           <div className="section-heading">
             <div><span className="eyebrow">A GOOD PLACE TO START</span><h2>What do you need done?</h2><p>Choose a category. We’ll help you find the right person.</p></div>
-            <button className="text-link desktop-only" onClick={() => { setActiveCategory(null); scrollToServices(); }}>Explore all services <ArrowRight size={16} /></button>
+            <button className="text-link desktop-only" onClick={() => { setActiveCategory(null); setActiveSubcategoryId(""); scrollToServices(); }}>Explore all services <ArrowRight size={16} /></button>
           </div>
-          <div className="category-grid">
-            {categories.map((category) => {
-              const Icon = categoryIcons[category.name as keyof typeof categoryIcons];
-              return (
-                <button key={category.name} className={`category-tile ${category.color} ${activeCategory === category.name ? "category-selected" : ""}`} onClick={() => chooseCategory(category.name)} aria-pressed={activeCategory === category.name}>
+          {categoryQuery.isLoading ? <div className="category-loading"><LoaderCircle className="spin-icon" size={20} /> Loading service categories…</div> : categoryQuery.isError ? <div className="inline-error" role="alert">{getApiErrorMessage(categoryQuery.error)} <button onClick={() => categoryQuery.refetch()}>Try again</button></div> : (
+            <div className="category-grid">
+              {categories.map((category, index) => {
+                const Icon = iconForCategory(category.name);
+                return <button key={category.id} className={`category-tile ${categoryColors[index % categoryColors.length]} ${activeCategory?.id === category.id ? "category-selected" : ""}`} onClick={() => chooseCategory(category)} aria-pressed={activeCategory?.id === category.id}>
                   <span className="category-icon"><Icon size={22} strokeWidth={1.7} /></span>
-                  <span className="category-text"><strong>{category.name}</strong><small>{categoryNotes[category.name]}</small></span>
+                  <span className="category-text"><strong>{category.name}</strong><small>{categoryNotes(category)}</small></span>
                   <ArrowUpRight className="category-arrow" size={17} />
-                </button>
-              );
-            })}
-          </div>
+                </button>;
+              })}
+              {!categories.length && <p className="category-empty">Categories will appear here as they are added to PHYVERR.</p>}
+            </div>
+          )}
+          {activeCategory && activeCategory.subcategories.filter((item) => item.isActive).length > 0 && (
+            <div className="subcategory-row" aria-label="Subcategories">
+              <span>Explore {activeCategory.name}:</span>
+              <button className={!activeSubcategoryId ? "subcategory-pill active" : "subcategory-pill"} onClick={() => setActiveSubcategoryId("")}>All</button>
+              {activeCategory.subcategories.filter((item) => item.isActive).map((subcategory) => <button key={subcategory.id} className={activeSubcategoryId === subcategory.id ? "subcategory-pill active" : "subcategory-pill"} onClick={() => setActiveSubcategoryId(subcategory.id)}>{subcategory.name}</button>)}
+            </div>
+          )}
         </section>
 
         <section className="services-section" id="services">
           <div className="section-wrap">
             <div className="section-heading services-heading">
-              <div><span className="eyebrow">PEOPLE WHO GET IT DONE</span><h2>{activeCategory ? activeCategory : "A few good finds"}</h2><p>Thoughtful work from people who take pride in what they do.</p></div>
-              <div className="services-heading-right"><button className="text-link desktop-only" onClick={() => { setActiveCategory(null); setMode("all"); setQuery(""); }}>See everything <ArrowRight size={16} /></button></div>
+              <div><span className="eyebrow">PEOPLE WHO GET IT DONE</span><h2>{activeCategory ? activeCategory.name : mode === "nearby" ? "Services near you" : mode === "online" ? "Online services" : "Explore services"}</h2><p>Real listings from PHYVERR. Choose what feels right for you.</p></div>
+              <div className="services-heading-right"><button className="text-link desktop-only" onClick={() => { setActiveCategory(null); setActiveSubcategoryId(""); setMode("all"); setQuery(""); }}>See everything <ArrowRight size={16} /></button></div>
             </div>
             <div className="filter-row" role="group" aria-label="Filter service type">
               <button className={mode === "all" ? "filter-pill selected" : "filter-pill"} onClick={() => setMode("all")}><Compass size={15} /> All services</button>
-              <button className={mode === "nearby" ? "filter-pill selected" : "filter-pill"} onClick={() => setMode("nearby")}><MapPin size={15} /> Near me</button>
+              <button className={mode === "nearby" ? "filter-pill selected" : "filter-pill"} onClick={() => { setMode("nearby"); if (!coordinates) { setLocationEditing(true); setNotice("Enable your location to see physical services that cover your area."); } }}><MapPin size={15} /> Near me</button>
               <button className={mode === "online" ? "filter-pill selected" : "filter-pill"} onClick={() => setMode("online")}><Laptop size={15} /> Online services</button>
-              {(query || activeCategory) && <button className="clear-filters" onClick={() => { setQuery(""); setActiveCategory(null); setMode("all"); }}>Clear filters <X size={14} /></button>}
+              {(query || activeCategory || activeSubcategoryId || mode !== "all") && <button className="clear-filters" onClick={() => { setQuery(""); setActiveCategory(null); setActiveSubcategoryId(""); setMode("all"); }}>Clear filters <X size={14} /></button>}
             </div>
             {notice && <div className="notice-message" role="status"><span>{notice}</span><button onClick={() => setNotice("")} aria-label="Dismiss message"><X size={15} /></button></div>}
-            {filteredServices.length ? (
-              <div className="service-grid">
-                {filteredServices.map((service) => <ServiceCard key={service.id} service={service} onOpen={setSelectedService} />)}
-              </div>
-            ) : (
-              <div className="empty-state"><span><Search size={23} /></span><h3>No services found just yet</h3><p>Try another search or clear your filters to explore more.</p><button className="button button-dark" onClick={() => { setQuery(""); setActiveCategory(null); setMode("all"); }}>Show all services</button></div>
+            {servicesQuery.isLoading ? <div className="catalogue-loading"><LoaderCircle size={24} className="spin-icon" /><strong>Finding services for you…</strong><span>Just a moment while we load current listings.</span></div> : servicesQuery.isError ? (
+              <div className="empty-state"><span><Search size={23} /></span><h3>We couldn't load services</h3><p>{getApiErrorMessage(servicesQuery.error)}</p><button className="button button-dark" onClick={() => servicesQuery.refetch()}>Try again</button></div>
+            ) : filteredServices.length ? <div className="service-grid">{filteredServices.map((service) => <ServiceCard key={service.id} service={service} onOpen={setSelectedService} />)}</div> : (
+              <div className="empty-state"><span><Search size={23} /></span><h3>{mode === "nearby" && !coordinates ? "Add your location to find nearby help" : "No services found just yet"}</h3><p>{mode === "nearby" && !coordinates ? "We only show physical services when we can confirm the provider covers your area. Your location is optional." : "Try a different search or category. New service listings will appear here when providers publish them and they are approved."}</p>{mode === "nearby" && !coordinates ? <button className="button button-dark" onClick={() => setLocationEditing(true)}><LocateFixed size={15} /> Use my location</button> : <button className="button button-dark" onClick={() => { setQuery(""); setActiveCategory(null); setActiveSubcategoryId(""); setMode("all"); }}>Show all services</button>}</div>
             )}
-            <div className="browse-more-wrap"><button className="button button-outline" onClick={() => { setActiveCategory(null); setMode("all"); setQuery(""); }}>Explore all services <ArrowRight size={16} /></button></div>
           </div>
         </section>
 
@@ -178,9 +245,7 @@ export default function ExplorePage() {
           <div className="provider-banner-copy"><span className="eyebrow">YOUR WORK. YOUR WAY.</span><h2>Good at what you do?<br /><em>Let more people know.</em></h2><p>Turn your skills into opportunities. Set up your profile, share your services, and connect with people who need what you do.</p><div className="provider-benefits"><span><Check size={15} /> Set up at your pace</span><span><Check size={15} /> Choose the work you take</span><span><Check size={15} /> Manage bookings in one place</span></div><button className="button button-dark" onClick={() => setNotice("Provider onboarding will connect to your existing PHYVERR provider profile and KYC APIs.")}>Become a service provider <ArrowRight size={16} /></button><small className="provider-note">Start simple. Build as you go.</small></div>
         </section>
 
-        <section className="trust-strip">
-          <div className="trust-strip-inner"><div><ShieldCheck size={22} /><span><strong>Clarity at every step</strong><small>Know what you’re booking</small></span></div><div><HeartHandshake size={22} /><span><strong>People come first</strong><small>Respect for every kind of work</small></span></div><div><BadgeCheck size={22} /><span><strong>Trust takes care</strong><small>Profiles and details that matter</small></span></div></div>
-        </section>
+        <section className="trust-strip"><div className="trust-strip-inner"><div><ShieldCheck size={22} /><span><strong>Clarity at every step</strong><small>Know what you’re booking</small></span></div><div><HeartHandshake size={22} /><span><strong>People come first</strong><small>Respect for every kind of work</small></span></div><div><BadgeCheck size={22} /><span><strong>Trust takes care</strong><small>Profiles and details that matter</small></span></div></div></section>
       </main>
 
       <footer className="site-footer">
@@ -188,8 +253,8 @@ export default function ExplorePage() {
         <div className="footer-bottom"><span>© {new Date().getFullYear()} PHYVERR. All rights reserved.</span><div><a href="#privacy">Privacy</a><a href="#terms">Terms</a><a href="#help">Help</a></div><span>Made with care <span className="gold-heart">♥</span></span></div>
       </footer>
 
-      <nav className="mobile-bottom-nav" aria-label="Mobile navigation"><a className="mobile-nav-active" href="#explore"><Home size={19} /><span>Explore</span></a><a href="#categories"><Compass size={19} /><span>Categories</span></a><a href="#services"><Search size={19} /><span>Search</span></a><button onClick={() => setNotice("Sign-in will connect to your existing PHYVERR authentication API.")}><HeartHandshake size={19} /><span>Account</span></button></nav>
-      <ServiceDetailModal service={selectedService} onClose={() => setSelectedService(null)} />
+      <nav className="mobile-bottom-nav" aria-label="Mobile navigation"><a className="mobile-nav-active" href="#explore"><Home size={19} /><span>Explore</span></a><a href="#categories"><Compass size={19} /><span>Categories</span></a><a href="#services"><Search size={19} /><span>Search</span></a><button onClick={() => setNotice("The account screen will connect to PHYVERR authentication in the next step.")}><HeartHandshake size={19} /><span>Account</span></button></nav>
+      <ServiceDetailModal service={selectedService} onClose={() => setSelectedService(null)} onBook={handleBook} />
     </div>
   );
 }
