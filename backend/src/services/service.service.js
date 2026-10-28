@@ -240,7 +240,18 @@ export const getPublicServices = async ({ search, categoryId, subcategoryId, ser
       const averageRating = ratings.length
         ? Math.round((ratings.reduce((sum, rating) => sum + rating, 0) / ratings.length) * 10) / 10
         : null;
-      return { ...service, distanceKm, averageRating, reviewCount: ratings.length };
+      return {
+        ...service,
+        // Keep exact street address, coordinates and provider radius private.
+        location: service.location ? {
+          city: service.location.city,
+          state: service.location.state,
+          country: service.location.country,
+        } : null,
+        distanceKm,
+        averageRating,
+        reviewCount: ratings.length,
+      };
     });
 };
 
@@ -261,5 +272,16 @@ export const getPublicServiceById = async (serviceId, { latitude, longitude }) =
     ? distanceInKm(latitude, longitude, Number(service.location.latitude), Number(service.location.longitude))
     : null;
 
-  return { ...service, distanceKm, averageRating, reviewCount: ratings.length };
+  return {
+    ...service,
+    // Public service details must not reveal the provider's exact address.
+    location: service.location ? {
+      city: service.location.city,
+      state: service.location.state,
+      country: service.location.country,
+    } : null,
+    distanceKm,
+    averageRating,
+    reviewCount: ratings.length,
+  };
 };
