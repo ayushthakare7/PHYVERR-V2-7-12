@@ -290,7 +290,6 @@ export const findPublicServices = async ({ search, categoryId, subcategoryId, se
       },
     },
     orderBy: [{ publishedAt: "desc" }, { createdAt: "desc" }],
-    take: 100,
   });
 };
 
