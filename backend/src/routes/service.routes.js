@@ -28,6 +28,10 @@ import {
 
 const router = express.Router();
 
+// Public browsing routes must be registered before admin/dynamic routes.
+router.get("/public", getPublicServices);
+router.get("/public/:serviceId", getPublicServiceById);
+
 
 
 router.post(
