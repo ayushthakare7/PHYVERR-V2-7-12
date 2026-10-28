@@ -223,6 +223,11 @@ export const getPublicServices = async ({ search, categoryId, subcategoryId, ser
   const requestedType = serviceType || null;
   const effectiveType = requestedType || (latitude == null || longitude == null ? "REMOTE" : null);
 
+  // A physical listing cannot be shown until its coverage can be verified.
+  if (effectiveType === "PHYSICAL" && (latitude == null || longitude == null)) {
+    return [];
+  }
+
   const services = await serviceRepository.findPublicServices({
     search,
     categoryId,
