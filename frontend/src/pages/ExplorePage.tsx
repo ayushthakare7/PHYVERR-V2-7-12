@@ -217,9 +217,9 @@ export default function ExplorePage() {
               <div className="services-heading-right"><button className="text-link desktop-only" onClick={() => { setActiveCategory(null); setActiveSubcategoryId(""); setMode("all"); setQuery(""); }}>See everything <ArrowRight size={16} /></button></div>
             </div>
             <div className="filter-row" role="group" aria-label="Filter service type">
-              <button className={mode === "all" ? "filter-pill selected" : "filter-pill"} onClick={() => setMode("all")}><Compass size={15} /> All services</button>
-              <button className={mode === "nearby" ? "filter-pill selected" : "filter-pill"} onClick={() => { setMode("nearby"); if (!coordinates) { setLocationEditing(true); setNotice("Enable your location to see physical services that cover your area."); } }}><MapPin size={15} /> Near me</button>
-              <button className={mode === "online" ? "filter-pill selected" : "filter-pill"} onClick={() => setMode("online")}><Laptop size={15} /> Online services</button>
+              <button className={mode === "all" ? "filter-pill selected" : "filter-pill"} onClick={() => { setMode("all"); setActiveCategory(null); setActiveSubcategoryId(""); }}><Compass size={15} /> All services</button>
+              <button className={mode === "nearby" ? "filter-pill selected" : "filter-pill"} onClick={() => { setMode("nearby"); if (activeCategory?.serviceType !== "PHYSICAL") { setActiveCategory(null); setActiveSubcategoryId(""); } if (!coordinates) { setLocationEditing(true); setNotice("Enable your location to see physical services that cover your area."); } }}><MapPin size={15} /> Near me</button>
+              <button className={mode === "online" ? "filter-pill selected" : "filter-pill"} onClick={() => { setMode("online"); if (activeCategory?.serviceType !== "REMOTE") { setActiveCategory(null); setActiveSubcategoryId(""); } }}><Laptop size={15} /> Online services</button>
               {(query || activeCategory || activeSubcategoryId || mode !== "all") && <button className="clear-filters" onClick={() => { setQuery(""); setActiveCategory(null); setActiveSubcategoryId(""); setMode("all"); }}>Clear filters <X size={14} /></button>}
             </div>
             {notice && <div className="notice-message" role="status"><span>{notice}</span><button onClick={() => setNotice("")} aria-label="Dismiss message"><X size={15} /></button></div>}
