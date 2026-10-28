@@ -1,7 +1,8 @@
 import axios, { type InternalAxiosRequestConfig } from "axios";
 import { clearAuthSession, getAccessToken, getRefreshToken } from "./authSession";
 
-const baseURL = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000/api";
+export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000/api";
+const baseURL = API_BASE_URL;
 
 interface RetriableRequestConfig extends InternalAxiosRequestConfig {
   _phyverrRetried?: boolean;
