@@ -11,7 +11,7 @@ import { Brand } from "../components/Brand";
 import { ServiceCard } from "../components/ServiceCard";
 import { ServiceDetailModal } from "../components/ServiceDetailModal";
 import { fetchCategories, fetchServices } from "../api/marketplace";
-import { getApiErrorMessage } from "../lib/api";
+import { API_BASE_URL, getApiErrorMessage } from "../lib/api";
 import { categoryColors } from "../data/services";
 import type { MarketplaceCategory, Service, ServiceMode } from "../types/service";
 
@@ -227,6 +227,7 @@ export default function ExplorePage() {
               <button className={mode === "online" ? "filter-pill selected" : "filter-pill"} onClick={() => { setMode("online"); if (activeCategory?.serviceType !== "REMOTE") { setActiveCategory(null); setActiveSubcategoryId(""); } }}><Laptop size={15} /> Online services</button>
               {(query || activeCategory || activeSubcategoryId || mode !== "all") && <button className="clear-filters" onClick={() => { setQuery(""); setActiveCategory(null); setActiveSubcategoryId(""); setMode("all"); }}>Clear filters <X size={14} /></button>}
             </div>
+            <div className="catalogue-meta"><span className="catalogue-live-dot" /> <span>{servicesQuery.isSuccess ? `Live API catalogue · ${filteredServices.length} result${filteredServices.length === 1 ? "" : "s"}` : "Loading live catalogue"}</span>{import.meta.env.DEV && <code title="Configured frontend API base URL">{API_BASE_URL}</code>}</div>
             {notice && <div className="notice-message" role="status"><span>{notice}</span><button onClick={() => setNotice("")} aria-label="Dismiss message"><X size={15} /></button></div>}
             {servicesQuery.isLoading ? <div className="catalogue-loading"><LoaderCircle size={24} className="spin-icon" /><strong>Finding services for you…</strong><span>Just a moment while we load current listings.</span></div> : servicesQuery.isError ? (
               <div className="empty-state"><span><Search size={23} /></span><h3>We couldn't load services</h3><p>{getApiErrorMessage(servicesQuery.error)}</p><button className="button button-dark" onClick={() => servicesQuery.refetch()}>Try again</button></div>
