@@ -4,6 +4,8 @@ import {
   Search, ShieldCheck, Sparkles, Wrench, X, Zap, LoaderCircle, LocateFixed
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 import { useQuery } from "@tanstack/react-query";
 import { Brand } from "../components/Brand";
 import { ServiceCard } from "../components/ServiceCard";
@@ -29,6 +31,8 @@ const categoryNotes = (category: MarketplaceCategory) =>
   category.description || (category.serviceType === "REMOTE" ? "Services you can book online" : "Skilled help in your area");
 
 export default function ExplorePage() {
+  const navigate = useNavigate();
+  const { user, isAuthenticated, signOut } = useAuth();
   const [query, setQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
   const [mode, setMode] = useState<ServiceMode>("all");
@@ -109,7 +113,8 @@ export default function ExplorePage() {
 
   const handleBook = (service: Service) => {
     setSelectedService(null);
-    setNotice(`To book “${service.title}”, sign in or create your free client account. Booking will be connected to PHYVERR authentication next.`);
+    if (!isAuthenticated) { navigate("/sign-in", { state: { returnTo: `/services/${service.id}` } }); return; }
+    setNotice(`You’re signed in. Booking for “${service.title}” will be enabled when the booking form is connected.`);
     document.getElementById("services")?.scrollIntoView({ behavior: "smooth" });
   };
 
@@ -132,7 +137,7 @@ export default function ExplorePage() {
             <button className="location-control" onClick={() => setLocationEditing(!locationEditing)} aria-expanded={locationEditing}>
               <MapPin size={16} /><span>{locationLabel}</span><ChevronDown size={14} />
             </button>
-            <button className="button button-dark sign-in-button" onClick={() => setNotice("The sign-in screen will use PHYVERR's existing authentication API in the next step.")}>Sign in <ArrowUpRight size={15} /></button>
+            {isAuthenticated ? <button className="button button-dark sign-in-button" onClick={() => { void signOut(); setNotice("You have signed out."); }}>{user?.username || "Account"} · Sign out</button> : <button className="button button-dark sign-in-button" onClick={() => navigate("/sign-in")}>Sign in <ArrowUpRight size={15} /></button>}
             <button className="mobile-menu-button" onClick={() => setMobileMenuOpen(!mobileMenuOpen)} aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}>{mobileMenuOpen ? <X /> : <Menu />}</button>
           </div>
         </div>
@@ -198,7 +203,7 @@ export default function ExplorePage() {
                   <ArrowUpRight className="category-arrow" size={17} />
                 </button>;
               })}
-              {!categories.length && <p className="category-empty">Categories will appear here as they are added to PHYVERR.</p>}
+              {!categories.length && <p className="category-empty">Categories will appear here when they exist in your connected database.</p>}
             </div>
           )}
           {activeCategory && activeCategory.subcategories.filter((item) => item.isActive).length > 0 && (
@@ -253,7 +258,7 @@ export default function ExplorePage() {
         <div className="footer-bottom"><span>© {new Date().getFullYear()} PHYVERR. All rights reserved.</span><div><a href="#privacy">Privacy</a><a href="#terms">Terms</a><a href="#help">Help</a></div><span>Made with care <span className="gold-heart">♥</span></span></div>
       </footer>
 
-      <nav className="mobile-bottom-nav" aria-label="Mobile navigation"><a className="mobile-nav-active" href="#explore"><Home size={19} /><span>Explore</span></a><a href="#categories"><Compass size={19} /><span>Categories</span></a><a href="#services"><Search size={19} /><span>Search</span></a><button onClick={() => setNotice("The account screen will connect to PHYVERR authentication in the next step.")}><HeartHandshake size={19} /><span>Account</span></button></nav>
+      <nav className="mobile-bottom-nav" aria-label="Mobile navigation"><a className="mobile-nav-active" href="#explore"><Home size={19} /><span>Explore</span></a><a href="#categories"><Compass size={19} /><span>Categories</span></a><a href="#services"><Search size={19} /><span>Search</span></a><button onClick={() => navigate("/sign-in")}><HeartHandshake size={19} /><span>Account</span></button></nav>
       <ServiceDetailModal service={selectedService} onClose={() => setSelectedService(null)} onBook={handleBook} />
     </div>
   );
