@@ -11,7 +11,7 @@ type AuthMode = "sign-in" | "register" | "verify-email" | "verify-phone";
 export default function AuthPage() {
   const location = useLocation();
   const navigate = useNavigate();
-  const { signIn, isAuthenticated, user } = useAuth();
+  const { signIn, isAuthenticated } = useAuth();
   const [mode, setMode] = useState<AuthMode>(location.pathname.replace("/", "") as AuthMode);
   const pending = getPendingRegistration();
   const [username, setUsername] = useState("");
