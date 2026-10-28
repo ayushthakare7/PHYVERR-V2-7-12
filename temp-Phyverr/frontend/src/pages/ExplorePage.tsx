@@ -9,8 +9,9 @@ import { useAuth } from "../context/AuthContext";
 import { useQuery } from "@tanstack/react-query";
 import { Brand } from "../components/Brand";
 import { ServiceCard } from "../components/ServiceCard";
-import { ServiceDetailModal } from "../components/ServiceDetailModal";
+import { ServiceDetailModal, type BookingFormValues } from "../components/ServiceDetailModal";
 import { fetchCategories, fetchServices } from "../api/marketplace";
+import { createBookingRequest } from "../api/bookings";
 import { API_BASE_URL, getApiErrorMessage } from "../lib/api";
 import { categoryColors } from "../data/services";
 import type { MarketplaceCategory, Service, ServiceMode } from "../types/service";
@@ -111,11 +112,22 @@ export default function ExplorePage() {
     );
   };
 
-  const handleBook = (service: Service) => {
-    setSelectedService(null);
-    if (!isAuthenticated) { navigate("/sign-in", { state: { returnTo: `/services/${service.id}` } }); return; }
-    setNotice(`You’re signed in. Booking for “${service.title}” will be enabled when the booking form is connected.`);
-    document.getElementById("services")?.scrollIntoView({ behavior: "smooth" });
+  const handleBook = async (service: Service, booking?: BookingFormValues): Promise<string | null> => {
+    if (!isAuthenticated) {
+      navigate("/sign-in", { state: { returnTo: "/" } });
+      return null;
+    }
+    if (!booking) return null;
+
+    try {
+      const order = await createBookingRequest(service.id, booking);
+      setSelectedService(null);
+      setNotice(`Booking request ${order.orderNumber} was sent successfully. It is awaiting provider approval; payment has not been taken.`);
+      document.getElementById("services")?.scrollIntoView({ behavior: "smooth" });
+      return null;
+    } catch (requestError) {
+      return getApiErrorMessage(requestError);
+    }
   };
 
   return (
@@ -260,7 +272,7 @@ export default function ExplorePage() {
       </footer>
 
       <nav className="mobile-bottom-nav" aria-label="Mobile navigation"><a className="mobile-nav-active" href="#explore"><Home size={19} /><span>Explore</span></a><a href="#categories"><Compass size={19} /><span>Categories</span></a><a href="#services"><Search size={19} /><span>Search</span></a><button onClick={() => navigate("/sign-in")}><HeartHandshake size={19} /><span>Account</span></button></nav>
-      <ServiceDetailModal service={selectedService} onClose={() => setSelectedService(null)} onBook={handleBook} />
+      <ServiceDetailModal service={selectedService} isAuthenticated={isAuthenticated} onClose={() => setSelectedService(null)} onBook={handleBook} />
     </div>
   );
 }
