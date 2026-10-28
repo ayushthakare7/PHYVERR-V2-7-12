@@ -58,6 +58,7 @@ export async function logoutRequest(refreshToken: string) {
 }
 
 export async function getCurrentUserRequest() {
-  const response = await api.get<ApiEnvelope<AuthUser>>("/auth/me");
-  return response.data.data;
+  // The existing backend returns { data: { user: ... } } for /auth/me.
+  const response = await api.get<ApiEnvelope<{ user: AuthUser }>>("/auth/me");
+  return response.data.data.user;
 }
