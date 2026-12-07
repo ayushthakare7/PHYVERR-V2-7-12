@@ -1,8 +1,9 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { ArrowLeft, ArrowUpRight, CheckCircle2, Clock3, Home, LoaderCircle, MapPin, ShieldCheck, Star, UserRound, X } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, CheckCircle2, Clock3, Home, LoaderCircle, LocateFixed, MapPin, ShieldCheck, Star, UserRound, X } from "lucide-react";
 import type { Service } from "../types/service";
 import { createClientProfile, fetchClientLocation, fetchClientProfile, saveClientLocation } from "../api/clientProfile";
 import { getApiErrorMessage } from "../lib/api";
+import { getCurrentLocationDetails, persistCurrentCoordinates } from "../lib/currentLocation";
 
 export interface BookingFormValues {
   packageId: string;
@@ -40,6 +41,8 @@ export function ServiceDetailModal({ service, isAuthenticated, onClose, onBook }
   const [city, setCity] = useState("");
   const [state, setState] = useState("");
   const [postalCode, setPostalCode] = useState("");
+  const [detectingLocation, setDetectingLocation] = useState(false);
+  const [detectedCoordinates, setDetectedCoordinates] = useState<{ latitude: number; longitude: number } | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [checkingSetup, setCheckingSetup] = useState(false);
   const [setupBusy, setSetupBusy] = useState(false);
@@ -83,6 +86,25 @@ export function ServiceDetailModal({ service, isAuthenticated, onClose, onBook }
       }
     } finally {
       setCheckingSetup(false);
+    }
+  };
+
+  const detectBookingLocation = async () => {
+    setDetectingLocation(true);
+    setBookingError("");
+    try {
+      const detected = await getCurrentLocationDetails();
+      setDetectedCoordinates({ latitude: detected.latitude, longitude: detected.longitude });
+      persistCurrentCoordinates(detected.latitude, detected.longitude);
+      setAddressLine1(detected.addressLine1 || detected.label);
+      setAddressLine2(detected.addressLine2);
+      setCity(detected.city);
+      setState(detected.state);
+      setPostalCode(detected.postalCode);
+    } catch (error) {
+      setBookingError(error instanceof Error ? error.message : "Unable to detect your GPS location.");
+    } finally {
+      setDetectingLocation(false);
     }
   };
 
@@ -183,6 +205,12 @@ export function ServiceDetailModal({ service, isAuthenticated, onClose, onBook }
                   <option value="OTHER">Other</option>
                 </select>
               </> : <>
+                <button type="button" className="button button-dark button-wide" onClick={() => void detectBookingLocation()} disabled={detectingLocation}>
+                  {detectingLocation ? <LoaderCircle size={16} className="spin-icon" /> : <LocateFixed size={16} />}
+                  {detectingLocation ? "Detecting your GPS pin…" : "Use my exact current location"}
+                </button>
+                {detectedCoordinates && <div className="detected-location-card"><MapPin size={17} /><span><strong>GPS pin captured</strong><small>{detectedCoordinates.latitude.toFixed(6)}, {detectedCoordinates.longitude.toFixed(6)}</small></span></div>}
+                <small className="auth-field-help">Detect your GPS pin first. PHYVERR will fill the address automatically; add or correct the house/building details if needed.</small>
                 <label htmlFor="client-location-name">Save this address as</label>
                 <div className="auth-input-wrap"><Home size={17} /><input id="client-location-name" value={locationName} onChange={(event) => setLocationName(event.target.value)} maxLength={80} placeholder="Home, Work, etc." /></div>
                 <label htmlFor="client-address-line1">House / building, street or area</label>
@@ -195,7 +223,7 @@ export function ServiceDetailModal({ service, isAuthenticated, onClose, onBook }
                 <input id="client-state" autoComplete="address-level1" value={state} onChange={(event) => setState(event.target.value)} required maxLength={100} placeholder="State" />
                 <label htmlFor="client-postal-code">PIN code (optional)</label>
                 <input id="client-postal-code" autoComplete="postal-code" inputMode="numeric" value={postalCode} onChange={(event) => setPostalCode(event.target.value.replace(/\D/g, "").slice(0, 6))} maxLength={6} placeholder="6-digit PIN code" />
-                <small className="auth-field-help">PHYVERR uses the address to verify the provider’s service radius. Make sure it is accurate.</small>
+                <small className="auth-field-help">Your exact GPS pin is retained by this frontend for discovery. The current backend saves the resolved address and geocodes it again for the booking location.</small>
               </>}
               <button className="button button-primary button-wide auth-submit" type="submit" disabled={setupBusy}>
                 {setupBusy ? <LoaderCircle size={16} className="spin-icon" /> : <CheckCircle2 size={16} />}
