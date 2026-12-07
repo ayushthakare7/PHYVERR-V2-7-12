@@ -40,12 +40,33 @@ export default function ExplorePage() {
   const [activeCategory, setActiveCategory] = useState<MarketplaceCategory | null>(null);
   const [activeSubcategoryId, setActiveSubcategoryId] = useState("");
   const [selectedService, setSelectedService] = useState<Service | null>(null);
-  const [locationLabel, setLocationLabel] = useState("Add your location");
-  const [coordinates, setCoordinates] = useState<{ latitude: number; longitude: number } | null>(null);
+  const [locationLabel, setLocationLabel] = useState(() => {
+    try { return localStorage.getItem("phyverr.locationLabel") || "Add your location"; } catch { return "Add your location"; }
+  });
+  const [locationDraft, setLocationDraft] = useState(() => {
+    try { return localStorage.getItem("phyverr.locationLabel") || ""; } catch { return ""; }
+  });
+  const [coordinates, setCoordinates] = useState<{ latitude: number; longitude: number } | null>(() => {
+    try {
+      const stored = localStorage.getItem("phyverr.locationCoordinates");
+      return stored ? JSON.parse(stored) as { latitude: number; longitude: number } : null;
+    } catch { return null; }
+  });
   const [locationEditing, setLocationEditing] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [notice, setNotice] = useState("");
   const [locating, setLocating] = useState(false);
+
+  useEffect(() => {
+    try {
+      if (coordinates) localStorage.setItem("phyverr.locationCoordinates", JSON.stringify(coordinates));
+      else localStorage.removeItem("phyverr.locationCoordinates");
+      if (locationLabel !== "Add your location") localStorage.setItem("phyverr.locationLabel", locationLabel);
+      else localStorage.removeItem("phyverr.locationLabel");
+    } catch {
+      // Browsing still works if storage is unavailable.
+    }
+  }, [coordinates, locationLabel]);
 
   useEffect(() => {
     const handle = window.setTimeout(() => setDebouncedQuery(query.trim()), 300);
@@ -99,7 +120,7 @@ export default function ExplorePage() {
     navigator.geolocation.getCurrentPosition(
       (position) => {
         setCoordinates({ latitude: position.coords.latitude, longitude: position.coords.longitude });
-        setLocationLabel("Your current area");
+        setLocationLabel(locationDraft.trim() || "Current location");
         setLocationEditing(false);
         setLocating(false);
         setNotice("Location enabled. Physical services will only appear when they cover your area.");
@@ -110,6 +131,26 @@ export default function ExplorePage() {
       },
       { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 },
     );
+  };
+
+  const saveLocationLabel = () => {
+    const nextLabel = locationDraft.trim();
+    if (!nextLabel) {
+      setNotice("Enter a city or area name to show it in the navigation bar.");
+      return;
+    }
+    setLocationLabel(nextLabel);
+    setLocationEditing(false);
+    setNotice(coordinates
+      ? `Your location is set to ${nextLabel}. Nearby physical services will use your shared coordinates.`
+      : `${nextLabel} is saved as your display area. Share your current location to filter nearby physical services.`);
+  };
+
+  const clearLocation = () => {
+    setCoordinates(null);
+    setLocationLabel("Add your location");
+    setLocationDraft("");
+    setLocationEditing(false);
   };
 
   const handleBook = async (service: Service, booking?: BookingFormValues): Promise<string | null> => {
@@ -149,7 +190,7 @@ export default function ExplorePage() {
             <button className="location-control" onClick={() => setLocationEditing(!locationEditing)} aria-expanded={locationEditing}>
               <MapPin size={16} /><span>{locationLabel}</span><ChevronDown size={14} />
             </button>
-            {isAuthenticated ? <button className="button button-dark sign-in-button" onClick={() => { void signOut(); setNotice("You have signed out."); }}>{user?.username || "Account"} · Sign out</button> : <button className="button button-dark sign-in-button" onClick={() => navigate("/sign-in")}>Sign in <ArrowUpRight size={15} /></button>}
+            {isAuthenticated ? <button className="button button-dark sign-in-button" onClick={async () => { await signOut(); setNotice("You have signed out."); }}>{user?.username || "Account"} · Sign out</button> : <button className="button button-dark sign-in-button" onClick={() => navigate("/sign-in")}>Sign in <ArrowUpRight size={15} /></button>}
             <button className="mobile-menu-button" onClick={() => setMobileMenuOpen(!mobileMenuOpen)} aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}>{mobileMenuOpen ? <X /> : <Menu />}</button>
           </div>
         </div>
@@ -157,12 +198,18 @@ export default function ExplorePage() {
           <div className="location-popover">
             <strong>Find services around you</strong>
             <p>We use your location only to check which physical service providers cover your area.</p>
+            <label htmlFor="location-area-name">Your area or city</label>
+            <div className="location-input-row">
+              <MapPin size={16} />
+              <input id="location-area-name" value={locationDraft} onChange={(event) => setLocationDraft(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); saveLocationLabel(); } }} placeholder="e.g. Durg, Chhattisgarh" maxLength={80} />
+              <button type="button" onClick={saveLocationLabel} aria-label="Save area name"><Check size={15} /></button>
+            </div>
             <button type="button" className="button button-dark button-wide" onClick={useMyLocation} disabled={locating}>
               {locating ? <LoaderCircle size={16} className="spin-icon" /> : <LocateFixed size={16} />}
               {locating ? "Finding your area…" : "Use my current location"}
             </button>
-            {coordinates && <button className="location-reset" onClick={() => { setCoordinates(null); setLocationLabel("Add your location"); setLocationEditing(false); }}>Remove saved location</button>}
-            <small>Your exact coordinates are used for distance filtering in this browsing session.</small>
+            {(coordinates || locationLabel !== "Add your location") && <button className="location-reset" onClick={clearLocation}>Remove saved location</button>}
+            <small>{coordinates ? "Your shared coordinates are saved on this device and used to filter physical services. The area name is what appears in the navbar." : "You can save an area name now, then share your current location to enable nearby physical-service filtering."}</small>
           </div>
         )}
       </header>
