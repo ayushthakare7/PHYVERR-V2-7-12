@@ -14,6 +14,7 @@ import { fetchCategories, fetchServices } from "../api/marketplace";
 import { createBookingRequest } from "../api/bookings";
 import { API_BASE_URL, getApiErrorMessage } from "../lib/api";
 import { categoryColors } from "../data/services";
+import { getCurrentLocationDetails, persistCurrentCoordinates } from "../lib/currentLocation";
 import type { MarketplaceCategory, Service, ServiceMode } from "../types/service";
 
 const fallbackIcon = Compass;
@@ -42,9 +43,6 @@ export default function ExplorePage() {
   const [selectedService, setSelectedService] = useState<Service | null>(null);
   const [locationLabel, setLocationLabel] = useState(() => {
     try { return localStorage.getItem("phyverr.locationLabel") || "Add your location"; } catch { return "Add your location"; }
-  });
-  const [locationDraft, setLocationDraft] = useState(() => {
-    try { return localStorage.getItem("phyverr.locationLabel") || ""; } catch { return ""; }
   });
   const [coordinates, setCoordinates] = useState<{ latitude: number; longitude: number } | null>(() => {
     try {
@@ -111,45 +109,28 @@ export default function ExplorePage() {
     scrollToServices();
   };
 
-  const useMyLocation = () => {
-    if (!navigator.geolocation) {
-      setNotice("Your browser does not support location. You can continue browsing online services.");
-      return;
-    }
+  const useMyLocation = async () => {
     setLocating(true);
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        setCoordinates({ latitude: position.coords.latitude, longitude: position.coords.longitude });
-        setLocationLabel(locationDraft.trim() || "Current location");
-        setLocationEditing(false);
-        setLocating(false);
-        setNotice("Location enabled. Physical services will only appear when they cover your area.");
-      },
-      () => {
-        setLocating(false);
-        setNotice("Location permission was not granted. You can still browse online services.");
-      },
-      { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 },
-    );
-  };
-
-  const saveLocationLabel = () => {
-    const nextLabel = locationDraft.trim();
-    if (!nextLabel) {
-      setNotice("Enter a city or area name to show it in the navigation bar.");
-      return;
+    setNotice("");
+    try {
+      const detected = await getCurrentLocationDetails();
+      const nextCoordinates = { latitude: detected.latitude, longitude: detected.longitude };
+      setCoordinates(nextCoordinates);
+      setLocationLabel(detected.label);
+      persistCurrentCoordinates(detected.latitude, detected.longitude);
+      setLocationEditing(false);
+      setNotice("Your GPS pin has been captured. Nearby physical services will be filtered using your exact device coordinates.");
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Unable to detect your current location.");
+    } finally {
+      setLocating(false);
     }
-    setLocationLabel(nextLabel);
-    setLocationEditing(false);
-    setNotice(coordinates
-      ? `Your location is set to ${nextLabel}. Nearby physical services will use your shared coordinates.`
-      : `${nextLabel} is saved as your display area. Share your current location to filter nearby physical services.`);
   };
 
   const clearLocation = () => {
     setCoordinates(null);
     setLocationLabel("Add your location");
-    setLocationDraft("");
+    try { localStorage.removeItem("phyverr.locationCoordinates"); } catch { /* ignore unavailable storage */ }
     setLocationEditing(false);
   };
 
@@ -196,20 +177,15 @@ export default function ExplorePage() {
         </div>
         {locationEditing && (
           <div className="location-popover">
-            <strong>Find services around you</strong>
-            <p>We use your location only to check which physical service providers cover your area.</p>
-            <label htmlFor="location-area-name">Your area or city</label>
-            <div className="location-input-row">
-              <MapPin size={16} />
-              <input id="location-area-name" value={locationDraft} onChange={(event) => setLocationDraft(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); saveLocationLabel(); } }} placeholder="e.g. Durg, Chhattisgarh" maxLength={80} />
-              <button type="button" onClick={saveLocationLabel} aria-label="Save area name"><Check size={15} /></button>
-            </div>
-            <button type="button" className="button button-dark button-wide" onClick={useMyLocation} disabled={locating}>
+            <strong>Use your exact current location</strong>
+            <p>PHYVERR will request your device GPS pin and detect the nearest address automatically. You do not need to type your city or area.</p>
+            {coordinates && <div className="detected-location-card"><MapPin size={17} /><span><strong>{locationLabel}</strong><small>GPS pin saved on this device · {coordinates.latitude.toFixed(5)}, {coordinates.longitude.toFixed(5)}</small></span></div>}
+            <button type="button" className="button button-dark button-wide" onClick={() => void useMyLocation()} disabled={locating}>
               {locating ? <LoaderCircle size={16} className="spin-icon" /> : <LocateFixed size={16} />}
-              {locating ? "Finding your area…" : "Use my current location"}
+              {locating ? "Detecting GPS location…" : coordinates ? "Update my current location" : "Use my current location"}
             </button>
             {(coordinates || locationLabel !== "Add your location") && <button className="location-reset" onClick={clearLocation}>Remove saved location</button>}
-            <small>{coordinates ? "Your shared coordinates are saved on this device and used to filter physical services. The area name is what appears in the navbar." : "You can save an area name now, then share your current location to enable nearby physical-service filtering."}</small>
+            <small>Precise GPS coordinates are used for nearby-service discovery. The navbar displays the automatically detected area.</small>
           </div>
         )}
       </header>
