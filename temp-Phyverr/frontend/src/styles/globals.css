@@ -593,3 +593,21 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
 .client-setup-form .auth-submit { margin-top: 14px; }
 .location-input-row { min-height: 44px; }
 .location-input-row input { width: 100%; }
+
+
+/* GPS-detected location summary */
+.detected-location-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px;
+  margin: 10px 0;
+  border: 1px solid #dfe5d8;
+  border-radius: 8px;
+  background: #f2f5ee;
+  color: #536348;
+}
+.detected-location-card > svg { flex: 0 0 auto; margin-top: 2px; }
+.detected-location-card > span { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.detected-location-card strong { color: #343c30; font-size: 11px; }
+.detected-location-card small { color: #70796a; font-size: 10px; line-height: 1.5; overflow-wrap: anywhere; }
