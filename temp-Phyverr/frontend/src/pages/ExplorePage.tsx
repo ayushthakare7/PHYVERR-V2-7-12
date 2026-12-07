@@ -14,6 +14,7 @@ import { fetchCategories, fetchServices } from "../api/marketplace";
 import { createBookingRequest } from "../api/bookings";
 import { API_BASE_URL, getApiErrorMessage } from "../lib/api";
 import { categoryColors } from "../data/services";
+import { getCurrentLocationDetails, persistCurrentCoordinates } from "../lib/currentLocation";
 import type { MarketplaceCategory, Service, ServiceMode } from "../types/service";
 
 const fallbackIcon = Compass;
@@ -40,12 +41,30 @@ export default function ExplorePage() {
   const [activeCategory, setActiveCategory] = useState<MarketplaceCategory | null>(null);
   const [activeSubcategoryId, setActiveSubcategoryId] = useState("");
   const [selectedService, setSelectedService] = useState<Service | null>(null);
-  const [locationLabel, setLocationLabel] = useState("Add your location");
-  const [coordinates, setCoordinates] = useState<{ latitude: number; longitude: number } | null>(null);
+  const [locationLabel, setLocationLabel] = useState(() => {
+    try { return localStorage.getItem("phyverr.locationLabel") || "Add your location"; } catch { return "Add your location"; }
+  });
+  const [coordinates, setCoordinates] = useState<{ latitude: number; longitude: number } | null>(() => {
+    try {
+      const stored = localStorage.getItem("phyverr.locationCoordinates");
+      return stored ? JSON.parse(stored) as { latitude: number; longitude: number } : null;
+    } catch { return null; }
+  });
   const [locationEditing, setLocationEditing] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [notice, setNotice] = useState("");
   const [locating, setLocating] = useState(false);
+
+  useEffect(() => {
+    try {
+      if (coordinates) localStorage.setItem("phyverr.locationCoordinates", JSON.stringify(coordinates));
+      else localStorage.removeItem("phyverr.locationCoordinates");
+      if (locationLabel !== "Add your location") localStorage.setItem("phyverr.locationLabel", locationLabel);
+      else localStorage.removeItem("phyverr.locationLabel");
+    } catch {
+      // Browsing still works if storage is unavailable.
+    }
+  }, [coordinates, locationLabel]);
 
   useEffect(() => {
     const handle = window.setTimeout(() => setDebouncedQuery(query.trim()), 300);
@@ -90,26 +109,27 @@ export default function ExplorePage() {
     scrollToServices();
   };
 
-  const useMyLocation = () => {
-    if (!navigator.geolocation) {
-      setNotice("Your browser does not support location. You can continue browsing online services.");
-      return;
-    }
+  const clearLocation = () => {
+    setCoordinates(null);
+    setLocationLabel("Add your location");
+    setLocationEditing(false);
+  };
+
+  const useMyLocation = async () => {
     setLocating(true);
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        setCoordinates({ latitude: position.coords.latitude, longitude: position.coords.longitude });
-        setLocationLabel("Your current area");
-        setLocationEditing(false);
-        setLocating(false);
-        setNotice("Location enabled. Physical services will only appear when they cover your area.");
-      },
-      () => {
-        setLocating(false);
-        setNotice("Location permission was not granted. You can still browse online services.");
-      },
-      { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 },
-    );
+    setNotice("");
+    try {
+      const detected = await getCurrentLocationDetails();
+      setCoordinates({ latitude: detected.latitude, longitude: detected.longitude });
+      setLocationLabel(detected.label);
+      persistCurrentCoordinates(detected.latitude, detected.longitude);
+      setLocationEditing(false);
+      setNotice("Your GPS location is enabled. Nearby physical services will be filtered using your exact coordinates.");
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Unable to detect your current location.");
+    } finally {
+      setLocating(false);
+    }
   };
 
   const handleBook = async (service: Service, booking?: BookingFormValues): Promise<string | null> => {
@@ -155,14 +175,15 @@ export default function ExplorePage() {
         </div>
         {locationEditing && (
           <div className="location-popover">
-            <strong>Find services around you</strong>
-            <p>We use your location only to check which physical service providers cover your area.</p>
-            <button type="button" className="button button-dark button-wide" onClick={useMyLocation} disabled={locating}>
+            <strong>Use your exact current location</strong>
+            <p>PHYVERR requests your device GPS pin and detects the nearest address automatically. You do not need to type your city or area.</p>
+            {coordinates && <div className="detected-location-card"><MapPin size={17} /><span><strong>{locationLabel}</strong><small>GPS pin saved on this device · {coordinates.latitude.toFixed(5)}, {coordinates.longitude.toFixed(5)}</small></span></div>}
+            <button type="button" className="button button-dark button-wide" onClick={() => void useMyLocation()} disabled={locating}>
               {locating ? <LoaderCircle size={16} className="spin-icon" /> : <LocateFixed size={16} />}
-              {locating ? "Finding your area…" : "Use my current location"}
+              {locating ? "Detecting GPS location…" : coordinates ? "Update my current location" : "Use my current location"}
             </button>
-            {coordinates && <button className="location-reset" onClick={() => { setCoordinates(null); setLocationLabel("Add your location"); setLocationEditing(false); }}>Remove saved location</button>}
-            <small>Your exact coordinates are used for distance filtering in this browsing session.</small>
+            {coordinates && <button className="location-reset" onClick={clearLocation}>Remove saved location</button>}
+            <small>Precise GPS coordinates are used for nearby-service discovery. The navbar displays the automatically detected area.</small>
           </div>
         )}
       </header>
