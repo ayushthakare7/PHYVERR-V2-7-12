@@ -582,3 +582,14 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
 .catalogue-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; margin: 14px 0 17px; color: #85877c; font-size: 10px; }
 .catalogue-live-dot { width: 7px; height: 7px; border-radius: 50%; background: #78936b; box-shadow: 0 0 0 3px #78936b20; }
 .catalogue-meta code { margin-left: auto; max-width: 100%; overflow-wrap: anywhere; padding: 4px 7px; border-radius: 4px; background: #e5e4dc; color: #606458; font-size: 9px; }
+
+
+/* Client profile and service-address setup inside booking */
+.client-setup-form { margin-top: 12px; }
+.client-setup-form input { width: 100%; min-height: 48px; padding: 0 13px; border: 1px solid #deddd4; border-radius: 7px; background: #fff; color: #292e26; font-size: 12px; }
+.client-setup-form input:focus { outline: 0; border-color: #b79758; box-shadow: 0 0 0 3px #c99a451c; }
+.client-setup-form .auth-input-wrap input { min-height: auto; padding: 13px 0; border: 0; box-shadow: none; }
+.client-setup-form .auth-input-wrap input:focus { outline: 0; }
+.client-setup-form .auth-submit { margin-top: 14px; }
+.location-input-row { min-height: 44px; }
+.location-input-row input { width: 100%; }
