@@ -20,8 +20,8 @@ export default function Navbar() {
             <AuthSection onSignIn={() => console.info('Connect sign-in route here')} onRegister={() => console.info('Connect registration route here')} />
             <ProviderButton onBecomeProvider={() => console.info('Connect provider onboarding route here')} onDashboard={() => console.info('Connect provider dashboard route here')} onProviderStatus={() => console.info('Connect provider status route here')} />
           </div>
-          <div className="ml-auto flex items-center gap-3 lg:hidden">
-            <div className="hidden sm:block"><AuthSection onSignIn={() => console.info('Connect sign-in route here')} onRegister={() => console.info('Connect registration route here')} /></div>
+          <div className="ml-auto flex items-center gap-2 lg:hidden">
+            <AuthSection onSignIn={() => console.info('Connect sign-in route here')} onRegister={() => console.info('Connect registration route here')} />
             <button type="button" aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'} aria-expanded={mobileOpen} onClick={() => setMobileOpen((value) => !value)} className="icon-button">
               {mobileOpen ? <X size={21} /> : <Menu size={21} />}
             </button>
@@ -34,7 +34,6 @@ export default function Navbar() {
         {mobileOpen && (
           <div className="border-t border-gray-100 py-4 lg:hidden">
             <div className="flex flex-col gap-3">
-              <div className="flex items-center justify-between sm:hidden"><AuthSection onSignIn={() => console.info('Connect sign-in route here')} onRegister={() => console.info('Connect registration route here')} /></div>
               <ProviderButton onBecomeProvider={() => console.info('Connect provider onboarding route here')} onDashboard={() => console.info('Connect provider dashboard route here')} onProviderStatus={() => console.info('Connect provider status route here')} />
             </div>
           </div>
