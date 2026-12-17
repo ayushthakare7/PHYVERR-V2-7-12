@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - frontend/phyverr-premium-v1
+      - feature/frontend-gpt
   pull_request:
     branches:
       - main
