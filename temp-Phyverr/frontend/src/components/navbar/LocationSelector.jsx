@@ -74,9 +74,9 @@ export default function LocationSelector() {
           <button
             type="button"
             onClick={() => setNotice('Automatic location detection will be available soon.')}
-            className="mt-5 flex w-full items-center gap-3 rounded-xl border border-gray-200 p-3 text-left transition hover:border-brand/60 hover:bg-green-50/50"
+            className="mt-5 flex w-full items-center gap-3 rounded-xl border border-gray-200 p-3 text-left transition hover:border-brand/60 hover:bg-[#1DB954]/[0.06]"
           >
-            <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-green-50 text-brand"><Navigation size={18} /></span>
+            <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#1DB954]/[0.06] text-brand"><Navigation size={18} /></span>
             <span className="min-w-0 flex-1">
               <span className="block text-sm font-semibold text-gray-900">Use my current location</span>
               <span className="mt-0.5 block text-xs text-gray-500">Detect your location automatically</span>
