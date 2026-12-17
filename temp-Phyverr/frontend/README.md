@@ -1,80 +1,16 @@
-# PHYVERR Frontend
+# React + Vite
 
-A responsive React + TypeScript + Vite frontend for the PHYVERR services marketplace.
+This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
-## Requirements
+Currently, two official plugins are available:
 
-- Node.js 20 or newer
-- The PHYVERR Express backend running locally for live API integration
+- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
+- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
 
-## Run locally
+## React Compiler
 
-```bash
-cd frontend
-npm install
-cp .env.example .env
-npm run dev
-```
+The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
 
-Open the local URL printed by Vite (normally `http://localhost:5173`).
+## Expanding the ESLint configuration
 
-## Build
-
-```bash
-npm run build
-npm run preview
-```
-
-## Current milestone
-
-The client marketplace currently includes:
-- Premium, responsive marketplace landing page
-- Live categories and subcategories from the Express API
-- Live service search across title, description, category, subcategory and tags
-- Filters for all available, nearby physical, and remote services
-- Service detail preview with packages, provider profile summary, rating and price/quote display
-- Browser geolocation prompt for physical-service radius filtering
-- Loading, retry, empty, and API error states
-- Provider recruitment section and mobile bottom navigation
-- Typed Axios API client and React Query caching
-
-The marketplace no longer uses fabricated service-card fixtures. Public service discovery endpoints have been added under `GET /api/services/public` and `GET /api/services/public/:serviceId`. Physical services are returned only when coordinates are supplied and the client is within the provider's configured radius; remote services remain browseable without location permission. Exact provider street addresses are not included in public service responses.
-
-Booking, sign-in, saved-service persistence, and provider onboarding still need their dedicated frontend flows. The booking button explains the next step instead of pretending that a booking has been created.
-
-## Structure
-
-```
-frontend/
-├── index.html
-├── src/
-│   ├── App.tsx                  # Route entry point
-│   ├── main.tsx                 # React, router and query provider setup
-│   ├── pages/
-│   │   └── ExplorePage.tsx      # Marketplace home page
-│   ├── components/
-│   │   ├── Brand.tsx
-│   │   ├── ServiceCard.tsx
-│   │   └── ServiceDetailModal.tsx
-│   ├── data/
-│   │   └── services.ts          # Temporary presentation data
-│   ├── lib/
-│   │   └── api.ts               # Shared API client and error handling
-│   ├── styles/
-│   │   └── globals.css
-│   └── types/
-│       └── service.ts
-├── .env.example
-├── package.json
-├── tailwind.config.js
-├── tsconfig*.json
-└── vite.config.ts
-```
-
-## Design principles
-
-- Mobile-first, comfortable tap targets and readable type
-- Plain-language labels and visible pricing
-- Client, provider and admin experiences will have separate routes and layouts
-- Real marketplace data must come from the backend; demo fixtures should be removed during API integration
-- Authentication and payment state must be enforced by the backend, never trusted from the UI alone
+If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
