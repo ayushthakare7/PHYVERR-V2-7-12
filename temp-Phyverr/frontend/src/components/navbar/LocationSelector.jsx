@@ -62,7 +62,7 @@ export default function LocationSelector() {
       </button>
 
       {open && (
-        <div role="dialog" aria-label="Choose your location" className="dropdown-panel left-0 top-[calc(100%+14px)] w-[min( min( calc(100vw-2rem), 360px), 360px)]">
+        <div role="dialog" aria-label="Choose your location" className="dropdown-panel left-0 top-[calc(100%+14px)] w-[min(360px,calc(100vw-2rem))]">
           <div className="flex items-start justify-between">
             <div>
               <p className="text-sm font-bold text-gray-950">Set your location</p>
