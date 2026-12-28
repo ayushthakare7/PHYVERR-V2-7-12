@@ -5,7 +5,8 @@ import {
 } from 'lucide-react';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { SignInPage, RegisterPage } from './pages/AuthPages';
-import { Link, usePathname } from './utils/navigation';
+import { Link, usePathname, useNavigate } from './utils/navigation';
+import ProviderButton from './components/navbar/ProviderButton';
 
 const categories = [
   { name: 'Graphics & Design', detail: 'Logo design, branding & more', icon: Sparkles },
@@ -39,7 +40,8 @@ function Brand() {
 }
 
 function MarketplaceNav() {
-  const { isAuthenticated, user, signOut } = useAuth();
+  const { isAuthenticated, signOut } = useAuth();
+  const navigate = useNavigate();
   const [mobileMenu, setMobileMenu] = useState(false);
   const [search, setSearch] = useState('');
   const navCategories = ['Graphics & Design', 'Programming & Tech', 'Digital Marketing', 'Video & Animation', 'Writing & Translation', 'Music & Audio', 'Business'];
@@ -62,7 +64,7 @@ function MarketplaceNav() {
           <a href="#pro">Pro</a>
           <a href="#services">Explore</a>
           <a className="language-link" href="#language"><Globe2 size={15} /> English</a>
-          {isAuthenticated ? <><a className="join-button provider-cta" href="/provider/onboarding">Become a Service Provider</a><button className="nav-signout" onClick={signOut}>Sign out</button></> : <><Link to="/signin">Sign in</Link><Link className="join-button" to="/register">Join</Link></>}
+          {isAuthenticated ? <><ProviderButton onBecomeProvider={() => navigate('/provider/onboarding')} onDashboard={() => navigate('/provider/dashboard')} onProviderStatus={() => navigate('/provider/status')} /><button className="nav-signout" type="button" onClick={signOut}>Sign out</button></> : <><Link to="/signin">Sign in</Link><Link className="join-button" to="/register">Join</Link></>}
         </nav>
         <button className="mobile-menu-button" aria-label={mobileMenu ? 'Close menu' : 'Open menu'} onClick={() => setMobileMenu(!mobileMenu)}>{mobileMenu ? <X /> : <Menu />}</button>
       </div>
@@ -74,7 +76,7 @@ function MarketplaceNav() {
         <a href="#services" onClick={() => setMobileMenu(false)}>Explore services</a>
         <a href="#categories" onClick={() => setMobileMenu(false)}>All categories</a>
         <a href="#pro" onClick={() => setMobileMenu(false)}>PHYVERR Pro</a>
-        {isAuthenticated ? <a href="/provider/onboarding" onClick={() => setMobileMenu(false)}>Become a Service Provider</a> : <><Link to="/register" onClick={() => setMobileMenu(false)}>Join PHYVERR</Link><Link to="/signin" onClick={() => setMobileMenu(false)}>Sign in</Link></>}
+        {isAuthenticated ? <ProviderButton onBecomeProvider={() => { setMobileMenu(false); navigate('/provider/onboarding'); }} onDashboard={() => { setMobileMenu(false); navigate('/provider/dashboard'); }} onProviderStatus={() => { setMobileMenu(false); navigate('/provider/status'); }} /> : <><Link to="/register" onClick={() => setMobileMenu(false)}>Join PHYVERR</Link><Link to="/signin" onClick={() => setMobileMenu(false)}>Sign in</Link></>}
       </div>}
     </header>
   );
