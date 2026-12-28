@@ -1,0 +1,4 @@
+import { useEffect, useState } from 'react';
+export function useNavigate(){return(path)=>{window.history.pushState({},'',path);window.dispatchEvent(new PopStateEvent('popstate'));window.scrollTo(0,0);};}
+export function Link({to,href,...props}){const destination=to||href||'/';return <a href={destination} {...props} onClick={event=>{props.onClick?.(event);if(event.defaultPrevented||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;event.preventDefault();window.history.pushState({},'',destination);window.dispatchEvent(new PopStateEvent('popstate'));window.scrollTo(0,0);}}/>;}
+export function usePathname(){const[path,setPath]=useState(window.location.pathname);useEffect(()=>{const update=()=>setPath(window.location.pathname);window.addEventListener('popstate',update);return()=>window.removeEventListener('popstate',update);},[]);return path;}
