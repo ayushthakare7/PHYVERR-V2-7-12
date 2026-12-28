@@ -13,8 +13,10 @@ export default function ProviderButton({ onBecomeProvider, onDashboard, onProvid
 
   return (
     <button type="button" onClick={handleClick} className="provider-cta">
-      <span>{label}</span>
-      {isProvider ? <LayoutDashboard size={16} /> : <ArrowUpRight size={16} />}
+      <span className="provider-cta-label">{label}</span>
+      <span className="provider-cta-icon" aria-hidden="true">
+        {isProvider ? <LayoutDashboard size={16} strokeWidth={2.1} /> : <ArrowUpRight size={16} strokeWidth={2.1} />}
+      </span>
     </button>
   );
 }
