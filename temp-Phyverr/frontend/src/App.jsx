@@ -3,7 +3,11 @@ import {
   ArrowRight, BarChart3, ChevronRight, Code2, Globe2, Grid2X2, Heart,
   Image as ImageIcon, Menu, Music2, Play, Search, Sparkles, UserRound, X,
 } from 'lucide-react';
-import { useAuth } from './context/AuthContext';
+import { AuthProvider, useAuth } from './context/AuthContext';
+import { mockClient, mockProvider, mockProviderPending } from './data/mockUser';
+
+const demoState = import.meta.env.VITE_NAVBAR_DEMO_STATE || 'logged-out';
+const demoUsers = { client: mockClient, provider: mockProvider, pending: mockProviderPending };
 
 const categories = [
   { name: 'Graphics & Design', detail: 'Logo design, branding & more', icon: Sparkles },
@@ -136,7 +140,7 @@ function Footer() {
   </footer>;
 }
 
-export default function App() {
+function MarketplaceApp() {
   const [query, setQuery] = useState('');
   const [eventQuery, setEventQuery] = useState('');
   const filteredServices = useMemo(() => {
@@ -188,4 +192,9 @@ export default function App() {
     </main>
     <Footer />
   </div>;
+}
+
+export default function App() {
+  const initialUser = demoUsers[demoState] || null;
+  return <AuthProvider initialUser={initialUser}><MarketplaceApp /></AuthProvider>;
 }
