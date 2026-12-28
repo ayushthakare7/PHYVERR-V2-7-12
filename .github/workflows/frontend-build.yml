@@ -23,7 +23,7 @@ jobs:
         with:
           node-version: 20
       - name: Install dependencies
-        run: rm -rf node_modules && npm ci
+        run: rm -rf node_modules && npm install
       - name: Type-check and build
         run: npm run build
 
