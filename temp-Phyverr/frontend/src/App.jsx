@@ -1,4 +1,5 @@
 import Navbar from './components/navbar/Navbar';
+import HomeRecommendations from './components/home/HomeRecommendations';
 import { AuthProvider } from './context/AuthContext';
 import { mockClient, mockProvider, mockProviderPending } from './data/mockUser';
 
@@ -16,7 +17,9 @@ export default function App() {
     <AuthProvider initialUser={initialUser}>
       <div className="min-h-screen bg-white">
         <Navbar />
-        <main className="min-h-[calc(100vh-76px)]" aria-label="PHYVERR marketplace" />
+        <main className="pt-0" aria-label="PHYVERR marketplace">
+          <HomeRecommendations />
+        </main>
       </div>
     </AuthProvider>
   );
