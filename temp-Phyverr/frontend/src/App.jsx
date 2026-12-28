@@ -4,10 +4,8 @@ import {
   Image as ImageIcon, Menu, Play, Search, Sparkles, UserRound, X,
 } from 'lucide-react';
 import { AuthProvider, useAuth } from './context/AuthContext';
-import { mockClient, mockProvider, mockProviderPending } from './data/mockUser';
-
-const demoState = import.meta.env.VITE_NAVBAR_DEMO_STATE || 'logged-out';
-const demoUsers = { client: mockClient, provider: mockProvider, pending: mockProviderPending };
+import { SignInPage, RegisterPage } from './pages/AuthPages';
+import { Link, usePathname } from './utils/navigation';
 
 const categories = [
   { name: 'Graphics & Design', detail: 'Logo design, branding & more', icon: Sparkles },
@@ -41,7 +39,7 @@ function Brand() {
 }
 
 function MarketplaceNav() {
-  const { isAuthenticated, user } = useAuth();
+  const { isAuthenticated, user, signOut } = useAuth();
   const [mobileMenu, setMobileMenu] = useState(false);
   const [search, setSearch] = useState('');
   const navCategories = ['Graphics & Design', 'Programming & Tech', 'Digital Marketing', 'Video & Animation', 'Writing & Translation', 'Music & Audio', 'Business'];
@@ -64,7 +62,7 @@ function MarketplaceNav() {
           <a href="#pro">Pro</a>
           <a href="#services">Explore</a>
           <a className="language-link" href="#language"><Globe2 size={15} /> English</a>
-          {isAuthenticated ? <a href="#account">{user?.displayName || 'My account'}</a> : <><a href="#signin">Sign in</a><a className="join-button" href="#join">Join</a></>}
+          {isAuthenticated ? <><a className="join-button provider-cta" href="/provider/onboarding">Become a Service Provider</a><button className="nav-signout" onClick={signOut}>Sign out</button></> : <><Link to="/signin">Sign in</Link><Link className="join-button" to="/register">Join</Link></>}
         </nav>
         <button className="mobile-menu-button" aria-label={mobileMenu ? 'Close menu' : 'Open menu'} onClick={() => setMobileMenu(!mobileMenu)}>{mobileMenu ? <X /> : <Menu />}</button>
       </div>
@@ -76,8 +74,7 @@ function MarketplaceNav() {
         <a href="#services" onClick={() => setMobileMenu(false)}>Explore services</a>
         <a href="#categories" onClick={() => setMobileMenu(false)}>All categories</a>
         <a href="#pro" onClick={() => setMobileMenu(false)}>PHYVERR Pro</a>
-        <a href="#join" onClick={() => setMobileMenu(false)}>Join PHYVERR</a>
-        {!isAuthenticated && <a href="#signin" onClick={() => setMobileMenu(false)}>Sign in</a>}
+        {isAuthenticated ? <a href="/provider/onboarding" onClick={() => setMobileMenu(false)}>Become a Service Provider</a> : <><Link to="/register" onClick={() => setMobileMenu(false)}>Join PHYVERR</Link><Link to="/signin" onClick={() => setMobileMenu(false)}>Sign in</Link></>}
       </div>}
     </header>
   );
@@ -195,6 +192,8 @@ function MarketplaceApp() {
 }
 
 export default function App() {
-  const initialUser = demoUsers[demoState] || null;
-  return <AuthProvider initialUser={initialUser}><MarketplaceApp /></AuthProvider>;
+  const pathname = usePathname();
+  return <AuthProvider>
+    {pathname === '/signin' ? <SignInPage /> : pathname === '/register' ? <RegisterPage /> : <MarketplaceApp />}
+  </AuthProvider>;
 }
