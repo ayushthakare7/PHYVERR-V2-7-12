@@ -33,21 +33,21 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #1717
 main{padding:0 4.45%}
 .welcome-section{height:247px;padding-top:38px;border-bottom:1px solid #e5e5e5}
 .eyebrow{font-family:Inter,sans-serif;font-size:10px;font-weight:700;letter-spacing:2px;color:#525252}
-.welcome-section h1{margin:10px 0 5px;font-family:Poppins,Inter,sans-serif;font-size:36px;font-weight:600;letter-spacing:-1.25px;line-height:1.35;color:#141414}
-.welcome-section p{margin:0;color:#4f4f4f;font-size:13px;line-height:24px}
+.welcome-section h1{margin:10px 0 5px;font-family:Poppins,Inter,sans-serif;font-size:48px;font-weight:600;letter-spacing:-1.25px;line-height:60px;color:#141414}
+.welcome-section p{margin:0;color:#4f4f4f;font-size:16px;line-height:24px}
 .browse-link{display:inline-flex;align-items:center;gap:10px;margin-top:18px;font-family:Inter,sans-serif;font-size:12px;font-weight:700}
 .browse-link:hover{gap:14px}
-.recommended-section{padding:32px 0 28px;border-bottom:1px solid #e5e5e5}
+.recommended-section{padding:36px 0 37px;border-bottom:1px solid #e5e5e5}
 .section-heading{display:flex;align-items:center;justify-content:space-between;gap:20px}
-.section-heading h2{margin:0;font-family:Poppins,Inter,sans-serif;font-size:21px;line-height:1.5;font-weight:600;letter-spacing:-.55px}
-.section-heading p{margin:2px 0 0;color:#666;font-size:12px;line-height:20px}
+.section-heading h2{margin:0;font-family:Poppins,Inter,sans-serif;font-size:28px;line-height:38px;font-weight:600;letter-spacing:-.55px}
+.section-heading p{margin:4px 0 0;color:#666;font-size:16px;line-height:24px}
 .section-heading>a{display:flex;align-items:center;gap:9px;flex:none;font-family:Inter,sans-serif;font-size:11px;font-weight:700;white-space:nowrap}
-.category-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px;margin-top:18px}
-.category-card{display:flex;min-width:0;flex-direction:column;align-items:flex-start;gap:8px}
+.category-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px;margin-top:22px}
+.category-card{display:flex;min-width:0;flex-direction:column;align-items:flex-start;gap:10px}
 .category-icon{height:35px;display:flex;align-items:center;color:#171717}
-.category-card-title{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;font-family:Inter,sans-serif;font-size:12px;font-weight:700}
+.category-card-title{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;font-family:Inter,sans-serif;font-size:16px;line-height:23px;font-weight:700}
 .category-card-title svg{flex:none}
-.category-description{color:#666;font-size:11px;line-height:18px}
+.category-description{color:#666;font-size:13px;line-height:20px}
 .category-card:hover .category-card-title{color:#666}
 .explore-section{display:grid;grid-template-columns:250px minmax(0,1fr);column-gap:32px;padding:36px 0 54px;min-height:730px}
 .explore-sidebar{padding-right:24px;border-right:1px solid #e5e5e5}
@@ -60,7 +60,7 @@ main{padding:0 4.45%}
 .sidebar-divider{height:1px;background:#e5e5e5;margin:24px 0}
 .services-content{min-width:0}
 .services-heading{align-items:flex-start}
-.services-heading h2{font-size:21px}
+.services-heading h2{font-size:28px}
 .services-heading>a{padding-top:9px}
 .service-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:18px;row-gap:22px;margin-top:20px}
 .service-card{min-width:0}
@@ -72,13 +72,13 @@ main{padding:0 4.45%}
 .seller-level{color:#777;white-space:nowrap;font-size:9px}
 .save-button{width:18px;height:20px;display:grid;place-items:center;padding:0;border:0;background:none;color:#666}
 .save-button.is-saved{color:#171717}
-.service-title{display:block;min-height:40px;margin-top:6px;font-size:12px;line-height:18px;font-weight:600;color:#171717}
+.service-title{display:block;min-height:40px;margin-top:6px;font-size:14px;line-height:22px;font-weight:600;color:#171717}
 .service-title:hover{text-decoration:underline}
 .service-rating{display:flex;align-items:center;gap:5px;margin-top:3px;font-size:10px;line-height:16px}
 .service-rating strong{font-weight:700}
 .service-rating>span:last-child{color:#666}
 .star{font-size:13px;color:#171717}
-.service-price{margin:4px 0 0;font-family:Inter,sans-serif;font-size:12px;font-weight:700}
+.service-price{margin:4px 0 0;font-family:Inter,sans-serif;font-size:14px;font-weight:700}
 .empty-results{padding:50px 20px;text-align:center;border:1px solid #e5e5e5;border-radius:8px;color:#666;font-size:13px;margin-top:20px}
 .site-footer{border-top:1px solid #e5e5e5;padding:32px 4.45% 22px}
 .footer-columns{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:24px;padding-bottom:28px}
