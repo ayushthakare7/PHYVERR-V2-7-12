@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight, BarChart3, ChevronRight, Code2, Globe2, Grid2X2, Heart,
   Image as ImageIcon, Menu, Music2, Play, Search, Sparkles, UserRound, X,
@@ -145,7 +145,7 @@ export default function App() {
     return services.filter((service) => [service.title, service.seller].some((value) => value.toLowerCase().includes(term)));
   }, [query, eventQuery]);
 
-  useMemo(() => {
+  useEffect(() => {
     const handler = (event) => { setEventQuery(event.detail || ''); setQuery(''); };
     window.addEventListener('phyverr-search', handler);
     return () => window.removeEventListener('phyverr-search', handler);
