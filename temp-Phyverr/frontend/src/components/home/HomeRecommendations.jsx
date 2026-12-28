@@ -1,4 +1,4 @@
-import { useAuth } from '../../context/AuthContext';
+import { useAuth } from '../context/AuthContext';
 import {
   BookOpen,
   Camera,
@@ -41,7 +41,7 @@ export default function HomeRecommendations() {
 
   return (
     <section className="mx-auto w-full max-w-[1440px] px-4 sm:px-6 xl:px-10">
-      <div className="grid h-[266px] grid-rows-[133px_133px]">
+      <div className="grid h-auto min-h-[266px] grid-rows-[133px_auto] sm:h-[266px] sm:grid-rows-[133px_133px]">
         <div className="relative flex min-w-0 items-center overflow-hidden rounded-b-none rounded-t-2xl border border-b-0 border-[#dcefe2] bg-gradient-to-b from-[#f4fff7] via-[#ecfaef] to-[#e3f5e8] px-5 sm:px-8">
           <div className="pointer-events-none absolute -right-8 -top-16 h-48 w-48 rounded-full border-[26px] border-white/35 sm:right-12 sm:h-56 sm:w-56" />
           <div className="pointer-events-none absolute right-28 top-8 hidden h-20 w-20 rounded-full bg-white/35 blur-2xl sm:block" />

@@ -25,7 +25,7 @@ jobs:
       - name: Install dependencies
         run: npm install
       - name: Type-check and build
-        run: node ./node_modules/vite/bin/vite.js build
+        run: npm run build
 
   backend-syntax:
     runs-on: ubuntu-latest
