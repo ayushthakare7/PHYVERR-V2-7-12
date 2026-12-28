@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight, BarChart3, ChevronRight, Code2, Globe2, Grid2X2, Heart,
-  Image as ImageIcon, Menu, Music2, Play, Search, Sparkles, UserRound, X,
+  Image as ImageIcon, Menu, Play, Search, Sparkles, UserRound, X,
 } from 'lucide-react';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { mockClient, mockProvider, mockProviderPending } from './data/mockUser';
