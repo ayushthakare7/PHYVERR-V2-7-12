@@ -3,7 +3,7 @@ import { useAuth } from '../../context/AuthContext';
 
 export default function ProviderButton({ onBecomeProvider, onDashboard, onProviderStatus }) {
   const { isProvider, isProviderPending } = useAuth();
-  const label = isProviderPending ? 'Provider status' : isProvider ? 'Go to Dashboard' : 'Become a Provider';
+  const label = isProviderPending ? 'Provider status' : isProvider ? 'Go to Dashboard' : 'Become a Service Provider';
 
   function handleClick() {
     if (isProviderPending) return onProviderStatus?.();
