@@ -31,7 +31,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #1717
 .category-nav a{display:flex;align-items:center;gap:8px}
 .category-nav .all-categories{color:#171717}
 main{padding:0 4.45%}
-.welcome-section{height:365px;padding-top:74px;border-bottom:1px solid #e5e5e5}
+.welcome-section{height:247px;padding-top:38px;border-bottom:1px solid #e5e5e5}
 .eyebrow{font-family:Inter,sans-serif;font-size:10px;font-weight:700;letter-spacing:2px;color:#525252}
 .welcome-section h1{margin:10px 0 5px;font-family:Poppins,Inter,sans-serif;font-size:36px;font-weight:600;letter-spacing:-1.25px;line-height:1.35;color:#141414}
 .welcome-section p{margin:0;color:#4f4f4f;font-size:13px;line-height:24px}
